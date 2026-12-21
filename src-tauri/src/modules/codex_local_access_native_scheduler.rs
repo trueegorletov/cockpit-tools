@@ -68,7 +68,7 @@ fn native_member_rank(
             0,
             0,
         ),
-        Strategy::Random => (0, 0, 0),
+        Strategy::IpSpread | Strategy::Random => (0, 0, 0),
         _ => (high_plan, high_quota, 0),
     };
     (std::cmp::Reverse(account_usage_priority(rule)), pinned, order)
@@ -95,6 +95,18 @@ fn native_sort_accounts_scoped(
     key: Option<&CodexLocalAccessApiKey>,
     namespace: &str,
 ) {
+    if collection.routing_strategy == CodexLocalAccessRoutingStrategy::IpSpread {
+        accounts.sort_by_key(|account| {
+            let host_key = crate::modules::codex_native_api::astra_integrity::egress_host_key(
+                account.egress_proxy_url.as_deref(),
+            );
+            crate::modules::codex_native_api::astra_integrity::ip_spread_sort_key(
+                &account.id,
+                &host_key,
+            )
+        });
+        return;
+    }
     let instant = chrono::Utc::now();
     let now = instant.timestamp();
     let rank = |account: &CodexAccount| native_account_rank(account, collection, key, now);

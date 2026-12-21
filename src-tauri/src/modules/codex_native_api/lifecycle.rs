@@ -1709,6 +1709,28 @@ async fn settle_downstream(
         context.output_generation_ms = context.first_response_ms.map(|first| {
             elapsed.saturating_sub(first)
         });
+        if report.success && report.status == 200 {
+            if let (Some(gen_ms), Some(out_tokens)) = (
+                context.output_generation_ms,
+                report
+                    .usage
+                    .as_ref()
+                    .and_then(|u| u.get("output_tokens"))
+                    .and_then(serde_json::Value::as_u64),
+            ) {
+                if super::astra_integrity::is_protected_model(
+                    &report.requested_model,
+                    &report.upstream_model,
+                ) {
+                    super::astra_integrity::record_pacing(
+                        &report.account_id,
+                        &report.requested_model,
+                        out_tokens,
+                        gen_ms,
+                    );
+                }
+            }
+        }
     }
     report.diagnostics = diagnostics.clone();
 }

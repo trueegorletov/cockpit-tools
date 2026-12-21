@@ -567,6 +567,7 @@ fn sidecar_routing_strategy_value(strategy: CodexLocalAccessRoutingStrategy) -> 
         CodexLocalAccessRoutingStrategy::ExpirySoonFirst => "expiry_soon_first",
         CodexLocalAccessRoutingStrategy::FiveHourResetSoonFirst => "five_hour_reset_soon_first",
         CodexLocalAccessRoutingStrategy::WeeklyResetSoonFirst => "weekly_reset_soon_first",
+        CodexLocalAccessRoutingStrategy::IpSpread => "ip_spread",
         CodexLocalAccessRoutingStrategy::Custom => "custom",
     }
 }

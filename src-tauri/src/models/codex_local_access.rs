@@ -163,6 +163,7 @@ pub enum CodexLocalAccessRoutingStrategy {
     ExpirySoonFirst,
     FiveHourResetSoonFirst,
     WeeklyResetSoonFirst,
+    IpSpread,
     Custom,
 }
 

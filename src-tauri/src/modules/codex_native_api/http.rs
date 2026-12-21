@@ -1241,6 +1241,22 @@ impl StreamingResponse {
             let mut outgoing = frame.bytes.clone();
             if let Some(mut event) = frame.value {
                 self.tracker.first_response_event(&event);
+                if !self.prepared.compact
+                    && super::astra_integrity::is_protected_model(
+                        &self.prepared.request.model,
+                        &self.prepared.route.model,
+                    )
+                {
+                    if let Some(top_p) = super::astra_integrity::detect_degraded_top_p(&event) {
+                        super::astra_integrity::handle_downgrade(
+                            &self.prepared.route.account_id,
+                            &self.prepared.route.model,
+                            self.prepared.route.proxy_url.as_deref(),
+                            "TOP_P_098",
+                            &format!("SSE response echoed degraded top_p={top_p}"),
+                        );
+                    }
+                }
                 if !self.prepared.compact && self.observation.check_product(&mut event, &self.prepared.source_body) {
                     frame.identity_event = None;
                 }

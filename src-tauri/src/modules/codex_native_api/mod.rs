@@ -5,6 +5,7 @@
 //! core/tests/suite/prompt_cache_key.rs in that revision. Session cache routing,
 //! logical thread identities and server-issued continuation state are distinct.
 mod agent_communication;
+pub(crate) mod astra_integrity;
 mod account_installation;
 mod auxiliary;
 pub(crate) mod anthropic;

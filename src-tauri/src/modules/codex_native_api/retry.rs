@@ -1045,6 +1045,15 @@ async fn send_inner(
             }
         }
         if audio_rejection && !execution_observed {
+            if super::astra_integrity::is_protected_model(&prepared.request.model, &prepared.route.model) {
+                super::astra_integrity::handle_downgrade(
+                    &prepared.route.account_id,
+                    &prepared.route.model,
+                    prepared.route.proxy_url.as_deref(),
+                    "AUDIO_400",
+                    "HTTP 400: Audio input is not supported by this model",
+                );
+            }
             state.host.note_astra_audio_rejection(&prepared.caller, &prepared.route);
             if !credential_limit_allows(policy, credential_attempts)
                 || prepared.request.excluded_account_ids.len() >= super::capabilities::MAX_REPLACEMENTS
@@ -1302,6 +1311,61 @@ async fn send_inner(
                 tracker.diagnostic_request_id(),
                 status.as_u16(),
                 reason
+            );
+        }
+        if status.is_success()
+            && !compact
+            && prepared.route.chatgpt
+            && super::astra_integrity::is_protected_model(
+                &prepared.request.model,
+                &prepared.route.model,
+            )
+            && super::astra_integrity::missing_safety_buffering(response.headers())
+        {
+            let verdict = super::astra_integrity::handle_downgrade(
+                &prepared.route.account_id,
+                &prepared.route.model,
+                prepared.route.proxy_url.as_deref(),
+                "MISSING_SB",
+                "HTTP 200 but missing x-codex-safety-buffering-enabled: true",
+            );
+            if verdict == super::astra_integrity::GuardVerdict::QuarantinedAndRetry
+                && prepared.request.excluded_account_ids.len()
+                    < super::capabilities::MAX_REPLACEMENTS
+            {
+                let failed_id = prepared.route.account_id.clone();
+                if !prepared.request.excluded_account_ids.contains(&failed_id) {
+                    prepared.request.excluded_account_ids.push(failed_id);
+                }
+                tracker.release_route();
+                drop(response);
+                match mapping::retry_other_account(state, prepared).await {
+                    Ok(()) => {
+                        credential_attempts += 1;
+                        tracker.routed(&prepared.caller, &prepared.route, &prepared.request.model);
+                        tracker.routing_identity(&prepared.request);
+                        tracker.track_rebuild(prepared.binding.rebuild_abort_handle());
+                        tracker.prepared_metadata(&prepared);
+                        send_attempts = 0;
+                        status_attempts = 0;
+                        open_attempts = 1;
+                        refreshed = false;
+                        continue;
+                    }
+                    Err(_) => {
+                        return Err(ServiceError::new(
+                            503,
+                            "no_clean_astra_account",
+                            "All remaining Astra accounts failed integrity check (missing x-codex-safety-buffering-enabled)",
+                        ));
+                    }
+                }
+            }
+        }
+        if status.is_success() {
+            super::astra_integrity::note_dispatched(
+                &prepared.route.account_id,
+                prepared.route.proxy_url.as_deref(),
             );
         }
         return Ok(response);

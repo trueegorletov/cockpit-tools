@@ -275,6 +275,7 @@ fn compare_routing_candidates(
                 .then_with(|| compare_option_desc(left.plan_rank, right.plan_rank))
                 .then_with(|| compare_option_desc(left.remaining_quota, right.remaining_quota))
         }
+        CodexLocalAccessRoutingStrategy::IpSpread => Ordering::Equal,
         CodexLocalAccessRoutingStrategy::Custom => Ordering::Equal,
     };
 
