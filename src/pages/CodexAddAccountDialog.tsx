@@ -804,7 +804,7 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                             </div>
                           ) : oauthUrl ? (
                             <div className="oauth-url-section">
-                              {!oauthProxyEnabled && <div className="oauth-link">
+                              <div className="oauth-link">
                                 <label>
                                   {t("accounts.oauth.linkLabel", "授权链接")}
                                 </label>
@@ -822,7 +822,7 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                                     )}
                                   </button>
                                 </div>
-                              </div>}
+                              </div>
                               {isOauthTimeoutState || oauthProxyEnabled ? (
                                 <button
                                   type="button"
