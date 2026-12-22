@@ -1,6 +1,9 @@
 name: "Build Astra Guard Linux .deb"
 
 on:
+  push:
+    branches:
+      - "astra-guard-v1.6.5"
   workflow_dispatch:
     inputs:
       opt_level:
