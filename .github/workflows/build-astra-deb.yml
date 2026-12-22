@@ -57,7 +57,7 @@ jobs:
           CARGO_PROFILE_RELEASE_OPT_LEVEL: ${{ inputs.opt_level || '0' }}
           RUSTFLAGS: "-C link-arg=-fuse-ld=mold"
         run: |
-          npx tauri build --bundles deb --ci --config '{"build":{"beforeBuildCommand":""}}'
+          npx tauri build --bundles deb --ci --config '{"build":{"beforeBuildCommand":""},"bundle":{"createUpdaterArtifacts":false}}'
 
       - name: Upload .deb artifact
         uses: actions/upload-artifact@v4
