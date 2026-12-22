@@ -629,6 +629,38 @@ pub async fn sync_antigravity_standalone_acp(account_id: String) -> Result<(), S
     }
 }
 
+#[tauri::command]
+pub async fn sync_agy_powertools_accounts(
+    app: AppHandle,
+) -> Result<modules::agy_powertools_sync::PowertoolsSyncReport, String> {
+    let report = tokio::task::spawn_blocking(modules::agy_powertools_sync::sync_accounts)
+        .await
+        .map_err(|error| error.to_string())??;
+    if report.changed_cockpit() {
+        let _ = app.emit(
+            "accounts:changed",
+            serde_json::json!({
+                "platformId": "antigravity",
+                "reason": "agy_powertools_sync",
+            }),
+        );
+        modules::websocket::broadcast_data_changed("agy_powertools_sync");
+        let _ = modules::tray::update_tray_menu(&app);
+    }
+    Ok(report)
+}
+
+#[tauri::command]
+pub async fn sync_antigravity_t3code_account(
+    app: AppHandle,
+    account_id: String,
+) -> Result<models::t3code::T3CodeProviderSwitchView, String> {
+    let view =
+        modules::t3code_provider_bindings::sync_antigravity_account_for_switch(&account_id).await?;
+    let _ = crate::modules::tray::update_tray_menu(&app);
+    Ok(view)
+}
+
 /// 切换账号（完整流程：Token刷新 + 关闭程序 + 注入 + 重启）
 #[tauri::command]
 pub async fn switch_account(
@@ -688,13 +720,13 @@ async fn switch_account_inner(
     inline_path_recovery: bool,
     sync_ssh: bool,
 ) -> Result<AntigravitySwitchReport, String> {
-    #[cfg(target_os = "windows")]
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
     let pending_sync = if sync_ssh {
         modules::antigravity_ssh::prepare_for_switch(&app).await
     } else {
         Ok(None)
     };
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     let _ = sync_ssh;
 
     let user_config = modules::config::get_user_config();
@@ -786,13 +818,13 @@ async fn switch_account_inner(
         after_switch_launch_error(runtime_target, error)
     });
 
-    #[cfg(target_os = "windows")]
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
     let ssh = match pending_sync {
         Ok(Some(sync)) => sync.run(&account, permit).await,
         Ok(None) => Ok(Vec::new()),
         Err(error) => Err(error),
     };
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     let ssh: Result<Vec<_>, String> = {
         drop(permit);
         Ok(Vec::new())

@@ -15,7 +15,13 @@ export function formatAntigravitySwitchError(t: TFunction, error: unknown): stri
   if (raw === 'ANTIGRAVITY_OAUTH_CODE_REJECTED') return t('common.shared.oauth.codeRejected');
   if (raw === 'ANTIGRAVITY_OAUTH_TIMEOUT') return t('common.shared.oauth.sessionTimeout');
   if (raw === 'ANTIGRAVITY_OAUTH_DENIED') return t('common.shared.oauth.denied');
-  if (raw === 'ANTIGRAVITY_OAUTH_NETWORK') return t('common.networkErrors.directConnection', { target: 'Google' });
+  if (raw === 'ANTIGRAVITY_OAUTH_NETWORK') return t('common.shared.oauth.exchangeNetwork');
+  if (/^(?:AGY_ERROR:\s*)?token exchange failed due to a network error\b/i.test(raw)) {
+    return [t('common.shared.oauth.exchangeNetwork'), raw].join('\n');
+  }
+  if (/^(?:AGY_ERROR:\s*)?login cancel(?:l)?ed: no input was entered\b/i.test(raw)) {
+    return [t('common.shared.oauth.emptyCode'), raw].join('\n');
+  }
   if (raw === 'ANTIGRAVITY_OAUTH_FAILED') return t('common.shared.oauth.retryLogin');
   if (raw === 'ANTIGRAVITY_ACCOUNT_USED_BY_MAIN_INSTANCE') return t('accounts.desktopInstanceUsage.mainConflict');
   if (raw === 'ANTIGRAVITY_ACCOUNT_USED_BY_NAMED_INSTANCE') return t('accounts.desktopInstanceUsage.namedConflict');
@@ -45,6 +51,9 @@ export function formatAntigravitySwitchError(t: TFunction, error: unknown): stri
   if (raw === 'ANTIGRAVITY_ACP_REAUTHORIZE') return t('antigravityLaunch.standaloneAcpReauthorize');
   if (raw === 'ANTIGRAVITY_ACP_ACCOUNT_CHANGED') return t('antigravityLaunch.standaloneAcpAccountChanged');
   if (raw === 'ANTIGRAVITY_ACP_RELATIVE_HOME') return t('antigravityLaunch.standaloneAcpRelativeHome');
+  if (raw === 'ANTIGRAVITY_T3CODE_NOT_FOUND') return t('antigravityLaunch.t3CodeNotFound');
+  const googleOAuth = /^ANTIGRAVITY_OAUTH_GOOGLE_ERROR:\s*([\s\S]*)$/.exec(raw);
+  if (googleOAuth) return t('accounts.oauth.googleCallbackError', { error: googleOAuth[1] });
   const terminal = /^ANTIGRAVITY_CLI_(SWITCHED_)?TERMINAL_FAILED:\s*([\s\S]*)$/.exec(raw);
   if (terminal) return t(terminal[1] ? 'antigravityLaunch.switchedTerminalFailed' : 'antigravityLaunch.terminalFailed', { error: terminal[2] });
   const partial = /^ANTIGRAVITY_SWITCH_STATE_SAVE_FAILED:\s*([\s\S]*)$/.exec(raw);

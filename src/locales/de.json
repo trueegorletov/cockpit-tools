@@ -1,4 +1,26 @@
 {
+  "codexRepair": {
+    "transport": "WebSocket-Verbindung",
+    "hint": "Bei wiederholten Verbindungsversuchen von 1/5 bis 5/5 vor jeder Antwort zum Testen deaktivieren und HTTP-Streaming nutzen.",
+    "target": "Gilt für {{name}}",
+    "title": "Konfiguration zurücksetzen",
+    "description": "Setzt config.toml zurück. Anmeldung, Chats und die letzte lokale Sicherung bleiben erhalten.",
+    "backup": "Zuletzt zurückgesetzt {{time}}",
+    "undo": "Rückgängig",
+    "reset": "Zurücksetzen",
+    "enable": "WebSocket aktivieren",
+    "disable": "WebSocket deaktivieren",
+    "resetConfirm": "Eigene MCP- und Modelleinstellungen werden entfernt. Verknüpfte Dienste werden beim Start neu eingerichtet. Arbeit vorher speichern.",
+    "undoConfirm": "Die letzte Sicherung ersetzt config.toml. Spätere Änderungen gehen verloren.",
+    "enableConfirm": "WebSocket zulassen und für offizielle Konten die integrierte Verbindung verwenden. Arbeit vorher speichern.",
+    "disableConfirm": "Offizielle Konten verwenden ein eigenes HTTPS-Profil. Ältere Chats sind eventuell nicht sichtbar. Arbeit vorher speichern.",
+    "restart": "Anwenden und neu starten",
+    "prepare": "CLI vorbereiten",
+    "saved": "Konfiguration angewendet.",
+    "changed": "Konfiguration geändert. Prüfen und erneut versuchen.",
+    "conflict": "Der HTTP-Anbietername ist bereits vergeben.",
+    "invalid": "Verbindung unbekannt. config.toml prüfen oder zurücksetzen."
+  },
   "switchNotice": {
     "label": "Kontowechsel",
     "inherit": "Standard ({{mode}})",
@@ -121,7 +143,13 @@
     "cliMissing": "agy wurde nicht gefunden. Installiere die offizielle Antigravity CLI und versuche es erneut.",
     "terminalFailed": "Das Terminal konnte nicht vorbereitet werden. {{error}}",
     "switchedTerminalFailed": "Das Konto wurde gewechselt, aber das Terminal konnte nicht geöffnet werden. {{error}}",
-    "quickSwitchSetting": "Gilt für den Schnellwechsel in Antigravity IDE. Im Kontodialog kannst du jedes Mal über den Start entscheiden."
+    "quickSwitchSetting": "Gilt für den Schnellwechsel in Antigravity IDE. Im Kontodialog kannst du jedes Mal über den Start entscheiden.",
+    "syncT3Code": "Antigravity-Konto auch in T3 Code ersetzen",
+    "syncT3CodeHint": "Aktualisiert die lokalen Antigravity-Anmeldedaten von T3 Code auf dieses Konto (unterstützt Team / einheitliche Tokens).",
+    "t3CodeSyncFailed": "Konto gewechselt, aber Synchronisierung mit T3 Code fehlgeschlagen. {{error}}",
+    "t3CodeSyncedLive": "T3 Code synchronisiert (sofort aktiv)",
+    "t3CodeSyncedSaved": "T3 Code synchronisiert (beim nächsten Start oder Neuladen aktiv)",
+    "t3CodeNotFound": "T3 Code-Installation oder Datenverzeichnis wurde nicht gefunden."
   },
   "pelican": {
     "caseKinds": {
@@ -210,7 +238,11 @@
       "historyMissing": "Testeintrag nicht gefunden.",
       "invalidId": "Ungültige Eintragskennung.",
       "providerUnavailable": "Anbieter oder gespeicherter API-Schlüssel nicht verfügbar.",
-      "providerChanged": "Adresse oder Protokoll wurde geändert. Einen neuen Test starten."
+      "providerChanged": "Adresse oder Protokoll wurde geändert. Einen neuen Test starten.",
+      "fingerprintDataUnavailable": "Referenz-Detektordaten konnten nicht geladen werden. Prüfe die Verbindung und aktualisiere erneut.",
+      "fingerprintImageRequired": "Für den Bildmodus müssen die Aufgabenbilder vor dem Start gerendert werden.",
+      "fingerprintImageFailed": "Die Aufgabenbilder konnten nicht gerendert werden.",
+      "fingerprintProbeUnavailable": "Die Tokenizer-Prüfung ist für dieses Ziel nicht verfügbar."
     },
     "title": "Kontotest",
     "description": "Konten parallel mit demselben Prompt vergleichen. Eine Frage belegt keinen Leistungsabfall.",
@@ -283,7 +315,93 @@
     "providerModelMismatch": "Modellabweichung: angefordert {{requested}}, erhalten {{responded}}.",
     "providerSearch": "Anbieter oder Schlüsselnamen suchen",
     "providerEmpty": "Keine passenden Anbieter",
-    "providerClear": "Auswahl leeren"
+    "providerClear": "Auswahl leeren",
+    "fingerprint": {
+      "modeSwitchAria": "Testmodus",
+      "modeBenchmark": "Fähigkeitstest",
+      "modeFingerprint": "Modell-Fingerabdruck",
+      "resultsTitle": "Ergebnisse Modell-Fingerabdruck",
+      "description": "Erkennt das zugrunde liegende Modell anhand von Dubias-Zufallszahlenpräferenzen über 3 unabhängige Durchgänge. Unterstützt offizielle OAuth-Konten und API-Anbieter in einem Lauf.",
+      "disclaimer": "Wahrscheinlichkeiten sind relative Schätzungen innerhalb der Dubias-Referenzbank und dienen nur zur Gegenprüfung.",
+      "bankTitle": "Dubias-Referenzbank",
+      "bankReady": "{{models}} Modelle · Stand {{date}}",
+      "bankWillDownload": "Noch nicht geladen (ca. 7,5 MB werden beim ersten Lauf automatisch geladen)",
+      "bankRefresh": "Prüfen",
+      "bankDownloadNow": "Jetzt laden",
+      "bankModels": "{{count}} Referenzmodelle",
+      "bankBuiltAt": "Erstellt",
+      "sourceAccounts": "Offizielle Konten",
+      "sourceProviders": "API-Anbieter",
+      "mixedBatchHint": "Beide Reiter können gemeinsam für einen direkten Vergleich gewählt werden.",
+      "accountModel": "Kontomodell",
+      "advancedOptions": "Erweiterte Optionen",
+      "imageModeLabel": "Bild-Aufgabenmodus",
+      "imageModeHelp": "Rendert Eingaben als zufällige Graustufen-PNGs gegen Proxy-Textfilter. Erfordert bildfähige Modelle.",
+      "imageModeBadge": "Bildmodus",
+      "tokenizerOptionLabel": "Differenzielle Tokenizer-Prüfung",
+      "tokenizerOptionHelp": "Sendet 12–22 kurze Zusatzanfragen zur Tokenizer-Erkennung und Prüfung auf Eingabe-Drift.",
+      "tokenizerLabel": "Tokenizer-Typ",
+      "tokenizerProbing": "Prüfe {{done}}/{{total}}",
+      "tokenizerClass": "Tokenizer-Klasse",
+      "rawTokenizerReport": "Roher Tokenizer-Bericht",
+      "requestSummary": "{{targets}} Ziel(e) · {{requests}} Hauptanfragen",
+      "probeExtraSummary": "+ bis zu {{max}} Tokenizer-Prüfungen",
+      "preparingImages": "Rendere Aufgabenbilder…",
+      "startAction": "Fingerabdruck starten",
+      "requested": "Angefragt",
+      "returned": "Zurückgegeben",
+      "challengeIndex": "Runde {{index}}",
+      "prediction": "Geschätztes Modell",
+      "probUnavailable": "Unkalibriert",
+      "sequencePassed": "Sequenz gültig",
+      "baselineDriftHint": "Die Eingabe-Tokenzahl identischer Basisabfragen hat sich geändert ({{start}} → {{end}}). Mögliche dynamische Zusätze, Routingwechsel oder abweichende Zählung.",
+      "baselineRange": "Basis-Token: {{start}} → {{end}}",
+      "stopProbe": "Prüfung stoppen",
+      "inspectDetails": "Einzelheiten",
+      "detailOverview": "Kandidaten",
+      "detailSamples": "Stichproben",
+      "detailTokenizer": "Tokenizer-Bericht",
+      "transport": "Übertragung",
+      "family": "Familie",
+      "probability": "Konfidenz",
+      "score": "Wert",
+      "phase": {
+        "preparing": "Referenzdaten werden vorbereitet…",
+        "sampling": "3 Durchgänge werden erfasst…",
+        "scoring": "Fingerabdruck wird bewertet…",
+        "probing": "Tokenizer-Prüfung läuft…",
+        "finished": "Abgeschlossen"
+      },
+      "verdict": {
+        "match": "Entspricht angefragtem Modell",
+        "same_family": "Gleiche Familie, andere Variante",
+        "mismatch": "Weicht stark vom Zielmodell ab",
+        "low_confidence": "Niedrige Konfidenz",
+        "unlisted": "Modell nicht in Referenzbank",
+        "not_model": "Auffällige Zahlenfolge — Rangfolge zurückgehalten",
+        "unscorable": "Zu wenige gültige Zahlen für Bewertung"
+      },
+      "warning": {
+        "response_model_changed": "Antwortmodell wechselte während des Tests",
+        "low_confidence": "Konfidenz unter 75 %",
+        "sequence_rejected": "Sequenzanomalie erkannt",
+        "baseline_drift": "Basis-Drift erkannt",
+        "partial_samples": "Teilweise Stichproben",
+        "calibration_unavailable": "Kalibrierung nicht verfügbar",
+        "claimed_model_unlisted": "Zielmodell nicht gelistet"
+      },
+      "tokenizerStatus": {
+        "pending": "Ausstehend",
+        "running": "Prüft",
+        "completed": "Abgeschlossen",
+        "stopped": "Vorzeitig gestoppt",
+        "unavailable": "Nutzungsdaten fehlen",
+        "failed": "Prüfung fehlgeschlagen"
+      },
+      "effortDefault": "Standard (weglassen)",
+      "effortNone": "Aus",
+      "effortMinimal": "Sehr niedrig"
+    }
   },
   "proxyManagement": {
     "subtitle": "Gemeinsame Proxys, Standardroute und Kontozuweisungen verwalten.",
@@ -440,6 +558,9 @@
       "aggregateHint": "Summe der verbleibenden Kontingentprozente, ohne Gewichtung nach Tarifkapazität. Farben wie in der Kontoübersicht: ≥80 % grün, ≥40 % gelb, ≥10 % orange, unter 10 % rot. Unbekannte Werte erhalten keine Kontingentfarbe.",
       "waiting": "Warte auf Chat-Nutzungsdaten",
       "refreshFailed": "Kontingent konnte nicht aktualisiert werden. Vorherige Ergebnisse bleiben erhalten. Erneut versuchen.",
+      "accountRefreshFailed": "Kontokontingente konnten nicht aktualisiert werden. Bitte erneut versuchen.",
+      "quotaReadFailed": "Aktuelle Kontingente konnten nicht geladen werden. Bitte erneut versuchen.",
+      "quotaReadAfterRefreshFailed": "Kontokontingente aktualisiert. Die aktuelle Übersicht konnte nicht geladen werden.",
       "refreshPartial": "Einige Kontokontingente konnten nicht aktualisiert werden. Verfügbare Ergebnisse bleiben erhalten.",
       "hostUnavailable": "Cockpit Tools ist nicht verbunden. Die Aktualisierung pausiert.",
       "refreshing": "Wird aktualisiert…",
@@ -793,6 +914,8 @@
         "denied": "Google hat den Zugriff nicht gewährt. Melde dich erneut an.",
         "copyError": "Fehler kopieren",
         "retryLogin": "Anmeldung fehlgeschlagen. Öffne den Browser und versuche es erneut.",
+        "exchangeNetwork": "Google war für die Anmeldung nicht erreichbar. Prüfe Netzwerk und Proxy und fordere einen neuen Code an.",
+        "emptyCode": "agy hat keinen Code erhalten. Öffne den Anmeldelink erneut und füge den vollständigen neuen Code ein.",
         "codeLabel": "Autorisierungscode",
         "confirmCode": "Anmeldung bestätigen",
         "manualCallbackLabel": "Callback-URL manuell eingeben",
@@ -1596,6 +1719,8 @@
     "subtitle": "Passen Sie Ihre Cockpit Tools Erfahrung an.",
     "tabs": {
       "general": "Allgemein",
+      "appearance": "Erscheinungsbild",
+      "platforms": "Plattformen",
       "network": "Netzwerk",
       "about": "Über",
       "data": "Datenverwaltung"
@@ -1988,6 +2113,7 @@
       "orcaAppPathDesc": "Leer lassen, um den Standardpfad zu verwenden"
     },
     "network": {
+      "externalTitle": "Externes Netzwerk",
       "apiTitle": "Antigravity-Cockpit-API",
       "wsService": "WebSocket Service​",
       "wsServiceDesc": "Externen Programmen (z. B. VS Code Erweiterung) die Verbindung erlauben",
@@ -2460,7 +2586,9 @@
           "verifyFailed": "Heruntergeladenes agy konnte nicht gestartet werden. Bestehende Dateien blieben erhalten.",
           "generic": "agy-Installation fehlgeschlagen: {{error}}"
         }
-      }
+      },
+      "unsupported": "Kontingentanzeige wird für dieses Team- / Enterprise-Konto nicht unterstützt",
+      "unsupportedShort": "Kein Kontingent"
     },
     "recycleBinDescription": "Gelöschte Konten bleiben lokal gespeichert und können wiederhergestellt oder exportiert werden. Die Wiederherstellung wechselt das aktive Konto und startet den Client nicht automatisch.",
     "autoSwitch": {
@@ -2482,7 +2610,9 @@
     "confirmDelete": "Sind Sie sicher, dass Sie das Konto {{email}} löschen möchten?",
     "badge": {
       "gcpTos": "GCP-ToS-Konto",
-      "gcpTosTitle": "GCP-ToS-Konto"
+      "gcpTosTitle": "GCP-ToS-Konto",
+      "unifiedAuth": "Einheitlich",
+      "unifiedAuthTitle": "Über einheitliches agy-OAuth angemeldet (Team-/Enterprise-kompatibel)"
     },
     "columns": {
       "email": "E-Mail",
@@ -3217,6 +3347,11 @@
     "other_group": "Andere Modelle"
   },
   "codex": {
+    "skydive": {
+      "trial": "Testphase",
+      "trialRemaining": "≈{{minutes}} / 60 Min. übrig",
+      "resetAt": "Zurücksetzung {{date}}"
+    },
     "acpLaunch": {
       "effortManagedByModel": "Vom Modell festgelegt",
       "instanceUnavailable": "Diese Instanz ist nicht mehr verfügbar. Öffne die Vorschau erneut, um eine andere zu wählen.",
@@ -3227,6 +3362,9 @@
       "managedKeyRotation": "Diese Verbindung wird von Codex verwaltet. Ihr Schlüssel kann nicht separat erneuert werden."
     },
     "activeSwitch": {
+      "pendingSessions": "Sitzungen offen",
+      "attention": "Details ansehen",
+      "subagentOf": "Unteragent {{agent}} · Hauptsitzung {{parent}}",
       "deferFailed": "Wechsel nicht angehalten. Der Countdown läuft weiter. Erneut versuchen.",
       "enable": "Automatischen Kontowechsel bei laufenden Aufgaben erlauben",
       "hint": "Nach dem Neustart der Standard-Desktopinstanz werden nur durch diesen Wechsel unterbrochene Aufgaben fortgesetzt. Bei aktivierter Sitzungsfortsetzung gilt deren Prompt, sonst der Standardprompt.",
@@ -3241,6 +3379,7 @@
       "pending": "Bestätigung ausstehend"
     },
     "desktopResume": {
+      "observed": "Neue Runde erkannt",
       "cancel": "Fortsetzen abbrechen",
       "cancelled": "Der Client wurde gestartet. Das Fortsetzen der Sitzung wurde abgebrochen.",
       "waiting": "Warte auf die ursprüngliche Unterhaltung…",
@@ -3383,6 +3522,22 @@
       "token": "PushPlus-Token",
       "settingsError": "Die Hinweiseinstellungen konnten nicht geladen oder gespeichert werden."
     },
+    "accountAlias": {
+      "edit": "Kontonamen bearbeiten",
+      "name": "Anzeigename",
+      "placeholder": "Leer lassen für E-Mail",
+      "error": "Anzeigename konnte nicht gespeichert werden"
+    },
+    "switchOrder": {
+      "title": "Wechselpriorität",
+      "default": "Standardreihenfolge",
+      "plan": "Tarif",
+      "expiry": "Frühester Ablauf",
+      "hint": "Kandidaten der Reihe nach vergleichen. Kurzzeitkontingent verwenden, bei reinen Wochenkonten das Wochenkontingent. Bei Gleichstand zählt die längste Nutzungspause.",
+      "limits": "Wechselschwellen",
+      "global": "Global übernehmen",
+      "limitHint": "Wechsel, sobald ein Restwert die Schwelle erreicht oder unterschreitet. 0 % nutzt das Kontingent ganz aus."
+    },
     "thresholds": {
       "shortCycle": "Kurzzeitkontingent",
       "weekly": "Wochenkontingent",
@@ -3411,7 +3566,7 @@
     "oauthProxy": {
       "toggle": "Mit Proxy anmelden",
       "hint": "Anmeldefenster, Token-Austausch und erste Kontingentabfrage nutzen diesen Proxy. Falls die Anmeldung ein Pop-up benötigt, diese Option ausschalten.",
-      "macUnavailable": "Dieser macOS-Build unterstützt keinen Proxy im Anmeldefenster.",
+      "macUnavailable": "Ein Proxy im integrierten Anmeldefenster erfordert macOS 14 oder neuer.",
       "reauthExit": "Diese Anmeldung nutzt diesen Ausgang: {{name}}",
       "urlLabel": "Proxy-Link",
       "urlPlaceholder": "HTTP(S), SOCKS5 oder Knotenlink",
@@ -4545,6 +4700,21 @@
       "quotaResetWindowHint": "primary_window entspricht in der Regel dem 5‑Stunden-Kontingent. Bei kostenlosen Nutzern kann primary_window dem Wochenkontingent entsprechen und je nach Abo variieren.",
       "quotaResetDelayLabel": "Verzögerung nach Reset",
       "quotaResetDelayInvalid": "Gib eine nichtnegative ganze Minutenzahl im zulässigen Bereich ein.",
+      "accountStaggerLabel": "Abstand zwischen Konten",
+      "accountStaggerHint": "Bei einem Wert über 0 startet eine Runde erst nach dem Kontingent-Reset des 1. Kontos und weckt die übrigen Konten nacheinander in diesem Abstand.",
+      "accountStaggerInvalid": "Bitte eine ganze Zahl zwischen 0 und 1440 Minuten eingeben.",
+      "accountStaggerDisabledPoolHint": "Gestaffelte Warteschlange ist im API-Service-Pool nicht verfügbar; bitte auf manuelle Kontoauswahl wechseln.",
+      "accountStaggerNeedTwoAccountsHint": "Wählen Sie mindestens 2 Konten, damit das gestaffelte Wecken greift.",
+      "accountStaggerWindowWarn": "({{count}} − 1) Konten × {{minutes}} Min. = {{total}} Min. überschreitet ein übliches 5-Stunden-Fenster; bitte prüfen.",
+      "accountStaggerOrderLabel": "Weckreihenfolge (1. Konto startet bei Reset)",
+      "accountStaggerAnchorBadge": "Startkonto",
+      "accountStaggerMoveUp": "Nach oben",
+      "accountStaggerMoveDown": "Nach unten",
+      "scheduleStaggerBadge": "Abstand {{minutes}} Min.",
+      "staggerProgressLabel": "Warteschlange {{completed}}/{{total}}",
+      "staggerNextAccount": "Nächstes: {{account}} ({{time}})",
+      "cancelStaggerRound": "Warteschlange stoppen",
+      "noticeStaggerCancelled": "Aktive gestaffelte Weck-Warteschlange gestoppt",
       "quotaResetWindowOptions": {
         "either": "Auslösen, wenn primary_window oder secondary_window zurückgesetzt wird",
         "primary_window": "Nur bei Reset von primary_window auslösen",
@@ -4558,7 +4728,8 @@
       "runtimeConfigCodexCliPlaceholder": "z. B. /opt/homebrew/bin/codex",
       "runtimeConfigNodeLabel": "node-Pfad",
       "runtimeConfigNodePlaceholder": "z. B. /opt/homebrew/bin/node",
-      "runtimeConfigApplyHint": "Klicken Sie nach Änderungen auf „CLI erneut prüfen“, um sie zu speichern und sofort anzuwenden."
+      "runtimeConfigApplyHint": "Klicken Sie nach Änderungen auf „CLI erneut prüfen“, um sie zu speichern und sofort anzuwenden.",
+      "manualRunStaggerConfirm": "Gestaffeltes Aufwecken „{{name}}“ jetzt starten? Konto Nr. 1 wird sofort geweckt, die übrigen {{rest}} Konten folgen im Hintergrund alle {{minutes}} Minuten."
     },
     "sessionManager": {
       "title": "Sitzungsverwaltung",
@@ -5861,6 +6032,8 @@
         "sessionIdentityMappingSaveNote": "Nach der Bestätigung müssen Sie die Einstellungen speichern, um die Änderung anzuwenden.",
         "sessionAffinity": "Sitzungsbindung",
         "sessionAffinityTtl": "Ablauf (Sekunden)",
+        "chatToolSearch": "Chat-Tools suchen",
+        "chatToolSearchHint": "Codex lädt Tools bei Bedarf, wenn der Chat-Anbieter Funktionsaufrufe unterstützt. Die Websuche wird dadurch nicht aktiviert.",
         "responsesWebsockets": "Responses über WebSocket",
         "maxRetryCredentials": "Retry-Konten",
         "maxRetryInterval": "Retry-Wartezeit",
@@ -5948,6 +6121,7 @@
         "tokenInput": "Eingang",
         "tokenOutput": "Ausgang",
         "tokenCache": "Cache",
+        "turnAccounting": "Pro Runde erfasst",
         "acpContext": "Kontext",
         "acpCredits": "Verbrauchte Credits",
         "tokenTotal": "Gesamt",
@@ -8648,7 +8822,7 @@
       "title": "Hinweise zur CodeBuddy CN-Kontoverwaltung (zum Ein-/Ausklappen klicken)",
       "desc": "Zum Wechseln von Konten muss der lokale Auth-Speicher von CodeBuddy CN gelesen und der System-Zugangsdienst zum Entschlüsseln/Verschlüsseln verwendet werden. Die Daten werden nur lokal verarbeitet.",
       "permission": "Berechtigungsumfang: Lesen der CodeBuddy CN-Authentifizierungsdatenbank (state.vscdb) und Nutzung der System-Zugangsdienste (macOS Keychain / Windows DPAPI / Linux Secret Service) zum Entschlüsseln und Zurückschreiben.",
-      "network": "Netzwerkumfang: OAuth-Anmeldung und Token-Aktualisierung senden Anfragen an codebuddy.cn / copilot.tencent.com; Kontingentabfragen nutzen Billing-APIs. Lokale Schlüssel oder Zugangsdaten werden nicht hochgeladen."
+      "network": "Bei der Anmeldung, der Erneuerung und der Kontingentabfrage werden die benötigten Kontotoken an copilot.tencent.com oder codebuddy.cn gesendet. Die QR-Anmeldung nutzt auch WeChat. Anmeldedateien und Systemschlüssel bleiben auf diesem Gerät."
     },
     "import": {
       "localDesc": "Kontodaten können aus dem lokalen CodeBuddy CN-Client oder aus einer JSON-Datei importiert werden.",
@@ -8683,6 +8857,7 @@
     }
   },
   "workbuddyAi": {
+    "dailyReset": "Tägliche Erneuerung · {{time}}",
     "search": "WorkBuddy-AI-Konten suchen",
     "noAccounts": "Keine WorkBuddy-AI-Konten",
     "addAccount": "WorkBuddy-AI-Konto hinzufügen",
@@ -10279,6 +10454,7 @@
     "addBackup": "Ersatz hinzufügen",
     "backupEmpty": "Vor dem Aktivieren Ersatzkonten aus dem aktuellen API-Dienst-Pool wählen.",
     "declarations": "Funktionsdeklarationen",
+    "chatWebSearch": "Unterstützt das Gateway die separate Suche, setze in config.toml unter [features] standalone_web_search = true. Mit web_search = \"disabled\" auf oberster Ebene schaltest du die Websuche aus.",
     "declarationHint": "Nicht deklarierte Fähigkeiten erben Angaben für alle Modelle, sonst sind sie unbekannt. Konten mit unbekannten benötigten Fähigkeiten dienen nicht als Ersatz. Angaben zum genauen Modell haben Vorrang. Manuelle Angaben sind ungeprüft und umgehen keine Protokollgrenzen.",
     "addDeclaration": "Deklaration hinzufügen",
     "account": "Konto wählen",
@@ -10398,7 +10574,11 @@
       "7d": "Letzte 7 Tage",
       "30d": "Letzte 30 Tage",
       "month": "Dieser Monat",
-      "all": "Gesamter Zeitraum"
+      "all": "Gesamter Zeitraum",
+      "custom": "Benutzerdefiniert",
+      "customInterval": "Zeitraum",
+      "customFrom": "Startdatum",
+      "customTo": "Enddatum"
     },
     "granularity": {
       "label": "Auflösung",
@@ -10418,7 +10598,9 @@
       "workspaceLabel": "Arbeitsbereich",
       "allModels": "Alle Modelle",
       "allWorkspaces": "Alle Arbeitsbereiche",
-      "searchPlaceholder": "Titel, Sitzungs-ID, Arbeitsbereich, Modell suchen…"
+      "searchPlaceholder": "Titel, Sitzungs-ID, Arbeitsbereich, Modell suchen…",
+      "accountLabel": "Konto",
+      "allAccounts": "Alle Konten"
     },
     "dataDir": {
       "label": "Datenordner:",
@@ -10603,6 +10785,45 @@
         "weeklyRemaining": "Woche verbleibend",
         "resetAt": "Wöchentlicher Reset",
         "windowDrop": "Fensterabnahme"
+      },
+      "smart": {
+        "subtitle": "Schätzt automatisch den wöchentlichen API-Gegenwert und Gemini-4-Neon-Tokens für Pro / Ultra aus aktuellen Kontingentdaten und lokalen Sitzungen.",
+        "tierCardTitle": "{{tier}} Wochenkontingent-Äquivalent",
+        "accountCountShort": "{{count}} Konten",
+        "carpoolBadge": "Geteilter Pool",
+        "carpoolTag": "Familien- / geteilter Pool",
+        "carpoolShort": "Geteilt",
+        "carpoolTooltip": "Geteilter Pool erkannt (~{{pct}} % Rückgang ohne lokale Aktivität). Die Kapazität wird automatisch aus lokalen Spitzenstunden kalibriert.",
+        "weeklyApiValue": "100 % Wochen-API-Gegenwert",
+        "h5PoolInline": "5h-Pool {{usd}} · 5h/Woche {{ratio}}×",
+        "pendingSample": "Kontingentdaten werden gesammelt…",
+        "neonWeeklyTokens": "Gemini 4 Neon-Tokens (100 % Woche)",
+        "neonH5Inline": "5 Std. {{h5}} · {{rate}}/1M",
+        "neonRateOnly": "Mischpreis {{rate}}/1M",
+        "cacheBasis": "Cache-Treffer {{pct}} % · Automatisch ({{days}} T.)",
+        "remainingNeon": "Geschätzt verbleibend: {{tokens}} Neon",
+        "carpoolSectionTitle": "Ultra-Pool · Verbrauch dieses Geräts",
+        "carpoolSectionHint": "Trennt den lokalen Geräteverbrauch vom Gesamtverbrauch der Familiengruppe im aktuellen Fenster",
+        "viewAccountUsage": "Verbrauch ansehen",
+        "localWeeklyUsed": "Dieses Gerät (Woche)",
+        "localH5Used": "Dieses Gerät (5h-Fenster)",
+        "poolTotalUsed": "Pool gesamt {{pct}}",
+        "weeklyResetLabel": "Wochen-Reset: {{time}}",
+        "h5ResetLabel": "5h-Reset: {{time}}",
+        "local7dSummary": "Dieses Gerät (7T): {{usd}} ({{tokens}})",
+        "modelTableTitle": "{{tier}} Äquivalente Modell-Token-Kapazität",
+        "showNeonOnly": "Nur Neon",
+        "showAllModels": "Alle Modelle",
+        "accountsTitle": "Kontingent & Geräteverbrauch pro Konto",
+        "accountsHint": "{{total}} Konten · Konto anklicken, um den Sitzungsverbrauch zu filtern",
+        "colLocalQuota": "Dieses Gerät (Wo. / 5h)",
+        "colLocal7d": "Dieses Gerät (7T)",
+        "colLocalWindow": "Dieses Gerät (Zeitraum)",
+        "range14d": "Letzte 14 Tage",
+        "customStart": "Startzeit",
+        "customEnd": "Endzeit",
+        "local7dTitle": "{{turns}} Züge · {{tokens}}",
+        "inspectBtn": "Verbrauch"
       }
     },
     "forecast": {
@@ -10967,6 +11188,14 @@
         "interrupted": "Die Synchronisierung mit {{host}} wurde unterbrochen. Prüfe das SSH-Fenster.",
         "cancelled": "Die Synchronisierung mit {{host}} wurde abgebrochen."
       }
+    },
+    "powertoolsSync": {
+      "title": "Automatische Zwei-Wege-Kontosynchronisierung mit agy-powertools",
+      "description": "Synchronisiert bei Desktop-Kontowechseln und Hintergrundprüfungen automatisch berechtigte Antigravity-Konten sowie die aktive Anmeldung zwischen Cockpit Tools und agy-powertools.",
+      "syncNow": "Jetzt synchronisieren",
+      "pendingSwitch": "Synchronisierung übersprungen, da Powertools gerade einen Kontowechsel durchführt.",
+      "syncedSummary": "Synchronisierung abgeschlossen: {{imported}} in Cockpit importiert/aktualisiert, {{exported}} zu Powertools synchronisiert.",
+      "syncFailed": "Synchronisierung fehlgeschlagen: {{error}}"
     },
     "proxy": {
       "followHint": "Verwendet den globalen Proxy aus den Einstellungen; bei Deaktivierung wird das Standardnetzwerk genutzt.",

@@ -9,8 +9,35 @@ export async function listAccounts(): Promise<Account[]> {
     return await invoke('list_accounts');
 }
 
+export interface PowertoolsSyncReport {
+    skippedPendingSwitch: boolean;
+    importedToCockpit: number;
+    updatedInCockpit: number;
+    exportedToPowertools: number;
+    updatedInPowertools: number;
+    cockpitActiveUpdated: boolean;
+    powertoolsActiveUpdated: boolean;
+    skippedConflicts: number;
+    skippedIneligible: number;
+    warnings: string[];
+}
+
 export function syncAntigravityStandaloneAcp(accountId: string): Promise<void> {
     return invoke('sync_antigravity_standalone_acp', { accountId });
+}
+
+export function syncAgyPowertoolsAccounts(): Promise<PowertoolsSyncReport> {
+    return invoke('sync_agy_powertools_accounts');
+}
+
+export interface T3CodeAntigravitySyncResult {
+    appliedLive: boolean;
+    restartRequired: boolean;
+    message: string;
+}
+
+export function syncAntigravityT3CodeAccount(accountId: string): Promise<T3CodeAntigravitySyncResult> {
+    return invoke('sync_antigravity_t3code_account', { accountId });
 }
 
 export async function addAccountWithToken(refreshToken: string, refreshQuota = false): Promise<Account> {
@@ -80,30 +107,32 @@ export async function refreshAllQuotas(
 }
 
 export async function startOAuthLogin(
+    flowId: string,
     update?: AccountNoteUpdate,
     browserId?: string | null,
     expectedEmail?: string,
 ): Promise<Account> {
-    return await invoke('start_oauth_login', { ...(update ?? {}), browserId, expectedEmail });
+    return await invoke('start_oauth_login', { flowId, ...(update ?? {}), browserId, expectedEmail });
 }
 
-export async function prepareOAuthUrl(): Promise<string> {
-    return await invoke('prepare_oauth_url');
+export async function prepareOAuthUrl(flowId: string, accountId?: string): Promise<string> {
+    return await invoke('prepare_oauth_url', { flowId, accountId });
 }
 
 export async function completeOAuthLogin(
+    flowId: string,
     update?: AccountNoteUpdate,
     expectedEmail?: string,
 ): Promise<Account> {
-    return await invoke('complete_oauth_login', { ...(update ?? {}), expectedEmail });
+    return await invoke('complete_oauth_login', { flowId, ...(update ?? {}), expectedEmail });
 }
 
-export async function submitOAuthCallbackUrl(callbackUrl: string): Promise<void> {
-    return await invoke('submit_oauth_callback_url', { callbackUrl });
+export async function submitOAuthCallbackUrl(flowId: string, callbackUrl: string): Promise<void> {
+    return await invoke('submit_oauth_callback_url', { flowId, callbackUrl });
 }
 
-export async function cancelOAuthLogin(): Promise<void> {
-    return await invoke('cancel_oauth_login');
+export async function cancelOAuthLogin(flowId: string): Promise<void> {
+    return await invoke('cancel_oauth_login', { flowId });
 }
 
 export async function openDataFolder(): Promise<void> {

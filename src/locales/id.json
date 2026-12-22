@@ -1,4 +1,26 @@
 {
+  "codexRepair": {
+    "transport": "Koneksi WebSocket",
+    "hint": "Jika balasan baru muncul setelah koneksi ulang 1/5 hingga 5/5, coba matikan untuk memakai aliran HTTP.",
+    "target": "Berlaku untuk {{name}}",
+    "title": "Pulihkan setelan awal",
+    "description": "Atur ulang config.toml tanpa menghapus login atau obrolan. Hanya cadangan lokal terbaru yang disimpan.",
+    "backup": "Terakhir diatur ulang {{time}}",
+    "undo": "Urungkan",
+    "reset": "Atur ulang",
+    "enable": "Aktifkan WebSocket",
+    "disable": "Matikan WebSocket",
+    "resetConfirm": "Setelan khusus termasuk MCP dan model akan dihapus. Layanan tertaut akan diatur kembali saat mulai. Simpan pekerjaan Anda.",
+    "undoConfirm": "Cadangan terakhir akan mengganti config.toml. Perubahan setelahnya akan hilang.",
+    "enableConfirm": "Izinkan WebSocket dan pulihkan koneksi bawaan akun resmi. Simpan pekerjaan Anda.",
+    "disableConfirm": "Akun resmi akan memakai profil HTTPS terpisah. Beberapa obrolan mungkin tersembunyi. Simpan pekerjaan Anda.",
+    "restart": "Terapkan dan mulai ulang",
+    "prepare": "Siapkan CLI",
+    "saved": "Setelan diterapkan.",
+    "changed": "Setelan berubah. Periksa lalu coba lagi.",
+    "conflict": "Nama penyedia HTTP sudah digunakan.",
+    "invalid": "Koneksi tidak dikenali. Periksa atau atur ulang config.toml."
+  },
   "switchNotice": {
     "label": "Notifikasi peralihan",
     "inherit": "Bawaan ({{mode}})",
@@ -121,7 +143,13 @@
     "cliMissing": "agy tidak ditemukan. Instal Antigravity CLI resmi lalu coba lagi.",
     "terminalFailed": "Terminal tidak dapat disiapkan. {{error}}",
     "switchedTerminalFailed": "Akun sudah diganti, tetapi terminal tidak dapat dibuka. {{error}}",
-    "quickSwitchSetting": "Berlaku untuk penggantian cepat di Antigravity IDE. Di dialog akun, Anda dapat memilih untuk menjalankan klien setiap kali mengganti akun."
+    "quickSwitchSetting": "Berlaku untuk penggantian cepat di Antigravity IDE. Di dialog akun, Anda dapat memilih untuk menjalankan klien setiap kali mengganti akun.",
+    "syncT3Code": "Ganti juga akun Antigravity di T3 Code",
+    "syncT3CodeHint": "Memperbarui kredensial penyedia Antigravity lokal di T3 Code agar sesuai akun ini (mendukung token Team / terpadu).",
+    "t3CodeSyncFailed": "Akun berhasil diganti, tetapi sinkronisasi ke T3 Code gagal. {{error}}",
+    "t3CodeSyncedLive": "T3 Code tersinkron (langsung diterapkan)",
+    "t3CodeSyncedSaved": "T3 Code tersinkron (diterapkan saat dijalankan atau dimuat ulang berikutnya)",
+    "t3CodeNotFound": "Instalasi atau direktori data T3 Code tidak ditemukan."
   },
   "pelican": {
     "caseKinds": {
@@ -210,7 +238,11 @@
       "historyMissing": "Catatan pengujian tidak ditemukan.",
       "invalidId": "Pengenal catatan tidak valid.",
       "providerUnavailable": "Penyedia atau kunci API tersimpan tidak tersedia.",
-      "providerChanged": "Alamat atau protokol berubah. Mulai tes baru."
+      "providerChanged": "Alamat atau protokol berubah. Mulai tes baru.",
+      "fingerprintDataUnavailable": "Data detektor referensi gagal dimuat. Periksa jaringan lalu coba perbarui.",
+      "fingerprintImageRequired": "Mode gambar memerlukan pembuatan gambar tantangan sebelum dimulai.",
+      "fingerprintImageFailed": "Gagal merender gambar tantangan.",
+      "fingerprintProbeUnavailable": "Probe tokenisasi tidak tersedia untuk target ini."
     },
     "title": "Uji akun",
     "description": "Bandingkan akun secara paralel dengan instruksi yang sama. Satu soal tidak membuktikan penurunan kemampuan.",
@@ -283,7 +315,93 @@
     "providerModelMismatch": "Model berbeda: diminta {{requested}}, diterima {{responded}}.",
     "providerSearch": "Cari penyedia atau nama kunci",
     "providerEmpty": "Tidak ada penyedia yang cocok",
-    "providerClear": "Hapus pilihan"
+    "providerClear": "Hapus pilihan",
+    "fingerprint": {
+      "modeSwitchAria": "Mode pengujian",
+      "modeBenchmark": "Uji kemampuan",
+      "modeFingerprint": "Sidik jari model",
+      "resultsTitle": "Hasil sidik jari model",
+      "description": "Mengidentifikasi model asli lewat preferensi angka acak Dubias dalam 3 tantangan terpisah. Mendukung akun OAuth resmi dan penyedia API dalam satu batch.",
+      "disclaimer": "Probabilitas bersifat relatif dalam bank referensi Dubias dan hanya untuk verifikasi silang.",
+      "bankTitle": "Bank referensi Dubias",
+      "bankReady": "{{models}} model · versi {{date}}",
+      "bankWillDownload": "Belum diunduh (~7,5 MB akan diunduh otomatis saat pertama dijalankan)",
+      "bankRefresh": "Periksa",
+      "bankDownloadNow": "Unduh sekarang",
+      "bankModels": "{{count}} model referensi",
+      "bankBuiltAt": "Dibuat",
+      "sourceAccounts": "Akun resmi",
+      "sourceProviders": "Penyedia API",
+      "mixedBatchHint": "Anda dapat memilih kedua tab untuk membandingkan dalam satu batch.",
+      "accountModel": "Model akun",
+      "advancedOptions": "Opsi lanjutan",
+      "imageModeLabel": "Mode tantangan gambar",
+      "imageModeHelp": "Merender perintah menjadi PNG abu-abu acak untuk mengurangi filter kata kunci proxy. Memerlukan model bervisi.",
+      "imageModeBadge": "Mode gambar",
+      "tokenizerOptionLabel": "Probe tokenisasi diferensial",
+      "tokenizerOptionHelp": "Mengirim 12–22 permintaan singkat tambahan untuk mengenali tokenisasi dan mendeteksi pergeseran baseline.",
+      "tokenizerLabel": "Tokenisasi",
+      "tokenizerProbing": "Memeriksa {{done}}/{{total}}",
+      "tokenizerClass": "Kelas tokenisasi",
+      "rawTokenizerReport": "Laporan mentah tokenisasi",
+      "requestSummary": "{{targets}} target · {{requests}} permintaan utama",
+      "probeExtraSummary": "+ maks {{max}} probe tokenisasi",
+      "preparingImages": "Merender gambar tantangan…",
+      "startAction": "Mulai sidik jari",
+      "requested": "Diminta",
+      "returned": "Dikembalikan",
+      "challengeIndex": "Putaran {{index}}",
+      "prediction": "Model terdeteksi",
+      "probUnavailable": "Tanpa kalibrasi",
+      "sequencePassed": "Urutan valid",
+      "baselineDriftHint": "Jumlah token masukan berubah antar probe dasar yang sama ({{start}} → {{end}}). Mungkin ada sisipan dinamis, perubahan rute, atau selisih hitung.",
+      "baselineRange": "Token dasar: {{start}} → {{end}}",
+      "stopProbe": "Hentikan probe",
+      "inspectDetails": "Rincian",
+      "detailOverview": "Kandidat",
+      "detailSamples": "Sampel",
+      "detailTokenizer": "Tokenisasi",
+      "transport": "Jalur",
+      "family": "Keluarga",
+      "probability": "Keyakinan",
+      "score": "Skor",
+      "phase": {
+        "preparing": "Menyiapkan data referensi…",
+        "sampling": "Mengambil 3 tantangan…",
+        "scoring": "Menghitung sidik jari…",
+        "probing": "Menjalankan probe tokenisasi…",
+        "finished": "Selesai"
+      },
+      "verdict": {
+        "match": "Sesuai model yang diminta",
+        "same_family": "Keluarga sama, varian berbeda",
+        "mismatch": "Berbeda dari model yang diklaim",
+        "low_confidence": "Keyakinan rendah",
+        "unlisted": "Model tidak ada di bank",
+        "not_model": "Urutan angka abnormal — peringkat ditahan",
+        "unscorable": "Angka valid tidak mencukupi"
+      },
+      "warning": {
+        "response_model_changed": "Model respons berubah saat pengujian",
+        "low_confidence": "Keyakinan di bawah 75%",
+        "sequence_rejected": "Anomali urutan terdeteksi",
+        "baseline_drift": "Pergeseran baseline masukan",
+        "partial_samples": "Sampel sebagian",
+        "calibration_unavailable": "Kalibrasi tidak tersedia",
+        "claimed_model_unlisted": "Model klaim tidak terdaftar"
+      },
+      "tokenizerStatus": {
+        "pending": "Menunggu",
+        "running": "Memeriksa",
+        "completed": "Selesai",
+        "stopped": "Dihentikan lebih awal",
+        "unavailable": "Data token tidak tersedia",
+        "failed": "Probe gagal"
+      },
+      "effortDefault": "Bawaan (lewati)",
+      "effortNone": "Nonaktif",
+      "effortMinimal": "Sangat rendah"
+    }
   },
   "proxyManagement": {
     "subtitle": "Kelola proksi bersama, rute bawaan, dan tautan akun.",
@@ -440,6 +558,9 @@
       "aggregateHint": "Jumlah persentase kuota tersisa, tanpa pembobotan kapasitas paket. Warna mengikuti ringkasan akun: ≥80% hijau, ≥40% kuning, ≥10% oranye, di bawah 10% merah. Nilai yang tidak diketahui tidak diberi warna kuota.",
       "waiting": "Menunggu catatan penggunaan chat",
       "refreshFailed": "Kuota gagal diperbarui. Hasil sebelumnya dipertahankan. Coba lagi.",
+      "accountRefreshFailed": "Gagal memperbarui kuota akun. Coba lagi.",
+      "quotaReadFailed": "Gagal memuat kuota terbaru. Coba lagi.",
+      "quotaReadAfterRefreshFailed": "Kuota akun diperbarui, tetapi statistik terbaru gagal dimuat.",
       "refreshPartial": "Sebagian kuota akun gagal diperbarui. Hasil yang tersedia dipertahankan.",
       "hostUnavailable": "Cockpit Tools tidak terhubung. Pembaruan dijeda.",
       "refreshing": "Memperbarui…",
@@ -800,6 +921,8 @@
         "denied": "Google tidak memberikan akses. Coba masuk lagi.",
         "copyError": "Salin pesan kesalahan",
         "retryLogin": "Tidak dapat masuk. Buka kembali peramban dan coba lagi.",
+        "exchangeNetwork": "Tidak dapat terhubung ke Google untuk menyelesaikan proses masuk. Periksa jaringan dan proksi, lalu minta kode baru.",
+        "emptyCode": "agy tidak menerima kode. Buka kembali tautan masuk dan tempel seluruh kode baru.",
         "codeLabel": "Kode otorisasi",
         "confirmCode": "Konfirmasi masuk",
         "manualCallbackLabel": "URL callback manual",
@@ -1643,6 +1766,8 @@
     "subtitle": "Sesuaikan pengalaman Cockpit Tools Anda.",
     "tabs": {
       "general": "Umum",
+      "appearance": "Tampilan",
+      "platforms": "Platform",
       "network": "Jaringan",
       "about": "Tentang",
       "data": "Manajemen Data"
@@ -2035,6 +2160,7 @@
       "orcaAppPathDesc": "Kosongkan untuk memakai jalur instalasi bawaan"
     },
     "network": {
+      "externalTitle": "Jaringan eksternal",
       "apiTitle": "API Antigravity Cockpit",
       "wsService": "Layanan WebSocket",
       "wsServiceDesc": "Izinkan program eksternal (misalnya ekstensi VS Code) untuk terhubung",
@@ -2507,7 +2633,9 @@
           "verifyFailed": "Biner agy yang diunduh gagal dijalankan di sistem ini. Berkas lama tetap dipertahankan.",
           "generic": "Gagal memasang agy: {{error}}"
         }
-      }
+      },
+      "unsupported": "Tampilan kuota tidak didukung untuk akun Team / Enterprise ini",
+      "unsupportedShort": "Kuota tdk ada"
     },
     "recycleBinDescription": "Akun yang dihapus disimpan secara lokal dan dapat dipulihkan atau diekspor. Pemulihan tidak otomatis mengganti akun aktif atau menjalankan klien.",
     "autoSwitch": {
@@ -2529,7 +2657,9 @@
     "confirmDelete": "Yakin ingin menghapus akun {{email}}?",
     "badge": {
       "gcpTos": "Akun GCP ToS",
-      "gcpTosTitle": "Akun GCP ToS"
+      "gcpTosTitle": "Akun GCP ToS",
+      "unifiedAuth": "Terpadu",
+      "unifiedAuthTitle": "Masuk melalui OAuth terpadu agy (kompatibel Team / Enterprise)"
     },
     "columns": {
       "email": "Email​",
@@ -3264,6 +3394,11 @@
     "other_group": "Model Lainnya"
   },
   "codex": {
+    "skydive": {
+      "trial": "Uji coba",
+      "trialRemaining": "Tersisa ≈{{minutes}} / 60 mnt",
+      "resetAt": "Reset pada {{date}}"
+    },
     "acpLaunch": {
       "effortManagedByModel": "Diatur oleh model",
       "instanceUnavailable": "Instans ini tidak lagi tersedia. Buka kembali pratinjau untuk memilih instans lain.",
@@ -3274,6 +3409,9 @@
       "managedKeyRotation": "Kunci koneksi ini dikelola Codex dan tidak dapat diganti secara terpisah."
     },
     "activeSwitch": {
+      "pendingSessions": "Sesi tertunda",
+      "attention": "Lihat detail",
+      "subagentOf": "Subagen {{agent}} · Sesi induk {{parent}}",
       "deferFailed": "Peralihan gagal dijeda. Hitung mundur berlanjut. Coba lagi.",
       "enable": "Izinkan pergantian akun otomatis saat tugas berjalan",
       "hint": "Setelah instans desktop default dimulai ulang, hanya tugas yang terputus karena pergantian ini yang dilanjutkan. Gunakan perintah untuk melanjutkan sesi jika diaktifkan, jika tidak gunakan perintah default.",
@@ -3288,6 +3426,7 @@
       "pending": "Menunggu konfirmasi"
     },
     "desktopResume": {
+      "observed": "Giliran baru terdeteksi",
       "cancel": "Batalkan pelanjutan",
       "cancelled": "Klien sudah berjalan. Pelanjutan sesi dibatalkan.",
       "waiting": "Menunggu percakapan awal…",
@@ -3430,6 +3569,22 @@
       "token": "Token PushPlus",
       "settingsError": "Pengaturan pengingat tidak dapat dimuat atau disimpan."
     },
+    "accountAlias": {
+      "edit": "Edit nama tampilan akun",
+      "name": "Nama tampilan",
+      "placeholder": "Kosongkan untuk menampilkan email",
+      "error": "Gagal menyimpan nama tampilan"
+    },
+    "switchOrder": {
+      "title": "Prioritas peralihan",
+      "default": "Urutan bawaan",
+      "plan": "Paket",
+      "expiry": "Segera kedaluwarsa",
+      "hint": "Bandingkan akun yang memenuhi syarat secara berurutan. Gunakan sisa kuota jangka pendek atau mingguan jika hanya itu yang tersedia. Jika sama, pilih akun yang paling lama tidak digunakan.",
+      "limits": "Ambang peralihan",
+      "global": "Ikuti setelan global",
+      "limitHint": "Beralih saat salah satu sisa kuota mencapai atau di bawah ambang. Pilih 0% agar kuota habis terpakai."
+    },
     "thresholds": {
       "shortCycle": "Kuota jangka pendek",
       "weekly": "Kuota mingguan",
@@ -3458,7 +3613,7 @@
     "oauthProxy": {
       "toggle": "Masuk lewat proksi",
       "hint": "Jendela bawaan, pertukaran token, dan pemeriksaan kuota pertama memakai proksi ini. Matikan opsi ini jika proses masuk memerlukan jendela pop-up.",
-      "macUnavailable": "Versi macOS ini belum mendukung proksi di jendela bawaan.",
+      "macUnavailable": "Proksi di jendela masuk bawaan memerlukan macOS 14 atau versi lebih baru.",
       "reauthExit": "Login ini memakai keluaran: {{name}}",
       "urlLabel": "Tautan proksi",
       "urlPlaceholder": "HTTP(S), SOCKS5, atau tautan node",
@@ -4616,6 +4771,21 @@
       "quotaResetWindowHint": "primary_window biasanya memetakan ke kuota 5 jam. Untuk pengguna gratis mungkin memetakan ke kuota mingguan, dan dapat bervariasi berdasarkan langganan.",
       "quotaResetDelayLabel": "Jeda setelah reset",
       "quotaResetDelayInvalid": "Masukkan jumlah menit bulat yang tidak negatif dalam rentang yang didukung.",
+      "accountStaggerLabel": "Jeda bertahap antar akun",
+      "accountStaggerHint": "Jika lebih dari 0, putaran hanya dimulai saat kuota akun pertama direset, lalu membangunkan akun berikutnya secara berurutan sesuai jeda ini.",
+      "accountStaggerInvalid": "Masukkan bilangan bulat antara 0 dan 1440 menit.",
+      "accountStaggerDisabledPoolHint": "Antrean bertahap tidak tersedia pada pool Layanan API; beralihlah ke pemilihan akun manual.",
+      "accountStaggerNeedTwoAccountsHint": "Pilih minimal 2 akun agar bangun bertahap berlaku.",
+      "accountStaggerWindowWarn": "({{count}} − 1) akun × {{minutes}} mnt = {{total}} mnt melebihi jendela 5 jam biasa; periksa kembali jeda ini.",
+      "accountStaggerOrderLabel": "Urutan bangun (akun ke-1 memicu saat reset)",
+      "accountStaggerAnchorBadge": "Pemicu",
+      "accountStaggerMoveUp": "Pindah ke atas",
+      "accountStaggerMoveDown": "Pindah ke bawah",
+      "scheduleStaggerBadge": "Bertahap {{minutes}} mnt",
+      "staggerProgressLabel": "Antrean bertahap {{completed}}/{{total}}",
+      "staggerNextAccount": "Berikutnya: {{account}} ({{time}})",
+      "cancelStaggerRound": "Hentikan antrean",
+      "noticeStaggerCancelled": "Antrean bangun bertahap aktif dihentikan",
       "quotaResetWindowOptions": {
         "either": "Picu saat primary_window atau secondary_window direset",
         "primary_window": "Picu hanya pada reset primary_window",
@@ -4737,7 +4907,8 @@
         "xhigh": "Sangat Tinggi",
         "max": "Maks",
         "ultra": "Tertinggi"
-      }
+      },
+      "manualRunStaggerConfirm": "Mulai bangun bertahap \"{{name}}\" sekarang? Akun #1 akan dibangunkan segera, dan {{rest}} akun lainnya di latar belakang setiap {{minutes}} menit."
     },
     "sessionManager": {
       "title": "Manajer Sesi",
@@ -5908,6 +6079,8 @@
         "sessionIdentityMappingSaveNote": "Setelah mengonfirmasi, simpan pengaturan untuk menerapkan perubahan.",
         "sessionAffinity": "Afinitas Sesi",
         "sessionAffinityTtl": "Kedaluwarsa (detik)",
+        "chatToolSearch": "Cari alat Chat",
+        "chatToolSearchHint": "Codex memuat alat sesuai kebutuhan untuk penyedia Chat yang mendukung pemanggilan fungsi. Pencarian web tidak ikut diaktifkan.",
         "responsesWebsockets": "Responses melalui WebSocket",
         "maxRetryCredentials": "Akun retry",
         "maxRetryInterval": "Tunggu retry",
@@ -5995,6 +6168,7 @@
         "tokenInput": "Masuk",
         "tokenOutput": "Keluar",
         "tokenCache": "Cache",
+        "turnAccounting": "Per giliran",
         "acpContext": "Konteks",
         "acpCredits": "Kredit terpakai",
         "tokenTotal": "Total",
@@ -8829,7 +9003,7 @@
       "title": "Info Akun CodeBuddy CN (klik untuk perluas/ciutkan)",
       "desc": "Penggantian akun memerlukan pembacaan penyimpanan auth lokal CodeBuddy CN dan pemanggilan layanan kredensial sistem untuk dekripsi/enkripsi ulang. Data diproses secara lokal saja.",
       "permission": "Cakupan izin: baca database auth CodeBuddy CN (state.vscdb), panggil kemampuan kredensial sistem (macOS Keychain / Windows DPAPI / Linux Secret Service) untuk dekripsi/tulis-balik.",
-      "network": "Cakupan jaringan: Login OAuth dan penyegaran token memerlukan permintaan jaringan ke codebuddy.cn dan copilot.tencent.com; penyegaran kuota paket sumber daya memanggil API penagihan. Tidak ada kunci lokal atau kredensial yang diunggah."
+      "network": "Saat masuk, memperbarui sesi, atau memeriksa kuota, token akun yang diperlukan dikirim ke copilot.tencent.com atau codebuddy.cn. Masuk dengan kode QR juga menggunakan WeChat. Berkas masuk dan kunci sistem tetap di perangkat ini."
     },
     "import": {
       "localDesc": "Impor data akun dari klien CodeBuddy CN lokal atau berkas JSON.",
@@ -8864,6 +9038,7 @@
     }
   },
   "workbuddyAi": {
+    "dailyReset": "Atur ulang harian · {{time}}",
     "search": "Cari akun WorkBuddy AI",
     "noAccounts": "Belum ada akun WorkBuddy AI",
     "addAccount": "Tambah akun WorkBuddy AI",
@@ -10279,6 +10454,7 @@
     "addBackup": "Tambah cadangan",
     "backupEmpty": "Pilih cadangan dari kumpulan layanan API saat ini sebelum mengaktifkan.",
     "declarations": "Pernyataan kemampuan",
+    "chatWebSearch": "Jika gerbang mendukung pencarian mandiri, atur standalone_web_search = true di bagian [features] dalam config.toml. Untuk menonaktifkan pencarian web, atur web_search = \"disabled\" di tingkat teratas.",
     "declarationHint": "Fitur yang belum dinyatakan mewarisi pernyataan semua model; selain itu dianggap belum diketahui. Akun dengan fitur yang diperlukan belum diketahui tidak dipakai sebagai cadangan. Pernyataan model tertentu diutamakan. Pernyataan manual belum diuji dan tidak dapat melewati batasan protokol.",
     "addDeclaration": "Tambah pernyataan",
     "account": "Pilih akun",
@@ -10398,7 +10574,11 @@
       "7d": "7 Hari Terakhir",
       "30d": "30 Hari Terakhir",
       "month": "Bulan Ini",
-      "all": "Semua Waktu"
+      "all": "Semua Waktu",
+      "custom": "Rentang Kustom",
+      "customInterval": "Rentang Tanggal",
+      "customFrom": "Tanggal Mulai",
+      "customTo": "Tanggal Akhir"
     },
     "granularity": {
       "label": "Granularitas",
@@ -10418,7 +10598,9 @@
       "workspaceLabel": "Ruang Kerja",
       "allModels": "Semua Model",
       "allWorkspaces": "Semua Ruang Kerja",
-      "searchPlaceholder": "Cari judul, ID sesi, ruang kerja, model…"
+      "searchPlaceholder": "Cari judul, ID sesi, ruang kerja, model…",
+      "accountLabel": "Akun",
+      "allAccounts": "Semua Akun"
     },
     "dataDir": {
       "label": "Folder Data:",
@@ -10603,6 +10785,45 @@
         "weeklyRemaining": "Sisa Mingguan",
         "resetAt": "Reset Mingguan",
         "windowDrop": "Turun di Jendela"
+      },
+      "smart": {
+        "subtitle": "Memperkirakan nilai API mingguan 100% dan token Gemini 4 Neon untuk Pro / Ultra secara otomatis tanpa memilih siklus manual.",
+        "tierCardTitle": "Setara Kuota Mingguan {{tier}}",
+        "accountCountShort": "{{count}} akun",
+        "carpoolBadge": "Kuota Bersama",
+        "carpoolTag": "Grup Keluarga / Bersama",
+        "carpoolShort": "Bersama",
+        "carpoolTooltip": "Kuota bersama terdeteksi (~{{pct}}% penurunan terjadi tanpa aktivitas lokal). Kapasitas dikalibrasi dari jam beban lokal tinggi.",
+        "weeklyApiValue": "Nilai API Mingguan 100%",
+        "h5PoolInline": "Pool 5j {{usd}} · 5j/mg {{ratio}}×",
+        "pendingSample": "Mengumpulkan sampel kuota…",
+        "neonWeeklyTokens": "Token Gemini 4 Neon (100% Mingguan)",
+        "neonH5Inline": "5j {{h5}} · {{rate}}/1M",
+        "neonRateOnly": "Tarif rata {{rate}}/1M",
+        "cacheBasis": "Cache {{pct}}% · Kalibrasi otomatis {{days}}h",
+        "remainingNeon": "Sisa perkiraan: {{tokens}} Neon",
+        "carpoolSectionTitle": "Pool Bersama Ultra · Pemakaian Perangkat Ini",
+        "carpoolSectionHint": "Memisahkan pemakaian perangkat ini dari total konsumsi grup keluarga pada jendela saat ini",
+        "viewAccountUsage": "Lihat Pemakaian",
+        "localWeeklyUsed": "Perangkat Ini (Mingguan)",
+        "localH5Used": "Perangkat Ini (Jendela 5j)",
+        "poolTotalUsed": "Total pool {{pct}}",
+        "weeklyResetLabel": "Reset mingguan: {{time}}",
+        "h5ResetLabel": "Reset 5j: {{time}}",
+        "local7dSummary": "Perangkat ini 7h: {{usd}} ({{tokens}})",
+        "modelTableTitle": "Kapasitas Token Setara Model ({{tier}})",
+        "showNeonOnly": "Fokus Neon",
+        "showAllModels": "Semua Model",
+        "accountsTitle": "Kuota & Pemakaian Lokal per Akun",
+        "accountsHint": "{{total}} akun · Klik untuk memfilter pemakaian sesi akun",
+        "colLocalQuota": "Perangkat Ini (Mg / 5j)",
+        "colLocal7d": "Perangkat Ini (7h)",
+        "colLocalWindow": "Perangkat Ini (Rentang)",
+        "range14d": "14 Hari Terakhir",
+        "customStart": "Waktu Mulai",
+        "customEnd": "Waktu Akhir",
+        "local7dTitle": "{{turns}} putaran · {{tokens}}",
+        "inspectBtn": "Pakai"
       }
     },
     "forecast": {
@@ -10967,6 +11188,14 @@
         "interrupted": "Sinkronisasi ke {{host}} terhenti. Periksa jendela SSH terkait.",
         "cancelled": "Sinkronisasi ke {{host}} dibatalkan."
       }
+    },
+    "powertoolsSync": {
+      "title": "Sinkronisasi dua arah otomatis dengan agy-powertools",
+      "description": "Menyinkronkan akun Antigravity yang memenuhi syarat dan sesi masuk aktif secara otomatis antara Cockpit Tools dan agy-powertools saat pergantian desktop dan pemeriksaan latar belakang.",
+      "syncNow": "Sinkronkan sekarang",
+      "pendingSwitch": "Sinkronisasi dilewati karena Powertools sedang memproses pergantian akun.",
+      "syncedSummary": "Sinkronisasi selesai: {{imported}} diimpor/diperbarui di Cockpit, {{exported}} disinkronkan ke Powertools.",
+      "syncFailed": "Sinkronisasi gagal: {{error}}"
     },
     "proxy": {
       "followHint": "Gunakan proxy global dari Pengaturan; jika nonaktif, jaringan bawaan yang digunakan.",

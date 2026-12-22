@@ -94,6 +94,21 @@ pub(crate) const PLATFORM_PROXY_IDS: [&str; 7] = [
     "codex", "antigravity", "claude", "cursor", "windsurf", "kiro", "zed",
 ];
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum CodexSwitchCriterion {
+    Plan,
+    Expiry,
+    Remaining,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct CodexSwitchOrder {
+    pub rules: Vec<CodexSwitchCriterion>,
+    pub plans: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserConfig {
     /// WebSocket 服务是否启用
@@ -573,6 +588,9 @@ pub struct UserConfig {
     /// Antigravity 切号是否启用“本地落盘 + 扩展无感”且不重启
     #[serde(default = "default_antigravity_dual_switch_no_restart_enabled")]
     pub antigravity_dual_switch_no_restart_enabled: bool,
+    /// Antigravity 与 agy-powertools 自动双向同步开关
+    #[serde(default = "default_antigravity_powertools_auto_sync")]
+    pub antigravity_powertools_auto_sync: bool,
     /// 是否启用自动切号
     #[serde(default = "default_auto_switch_enabled")]
     pub auto_switch_enabled: bool,
@@ -623,6 +641,8 @@ pub struct UserConfig {
     /// 仅在自动重启桌面实例时，允许中断并恢复运行中的回合。
     #[serde(default)]
     pub codex_auto_switch_while_running: bool,
+    #[serde(default)]
+    pub codex_auto_switch_order: CodexSwitchOrder,
     /// Codex 短周期自动切号阈值；缺少时长时用于 primary_window（百分比）
     #[serde(default = "default_codex_auto_switch_primary_threshold")]
     pub codex_auto_switch_primary_threshold: i32,
@@ -1300,6 +1320,9 @@ fn default_top_right_ad_visible() -> bool {
 fn default_antigravity_dual_switch_no_restart_enabled() -> bool {
     false
 }
+fn default_antigravity_powertools_auto_sync() -> bool {
+    false
+}
 fn default_auto_switch_enabled() -> bool {
     false
 }
@@ -1634,6 +1657,7 @@ impl Default for UserConfig {
             top_right_ad_visible: default_top_right_ad_visible(),
             antigravity_dual_switch_no_restart_enabled:
                 default_antigravity_dual_switch_no_restart_enabled(),
+            antigravity_powertools_auto_sync: default_antigravity_powertools_auto_sync(),
             auto_switch_enabled: default_auto_switch_enabled(),
             auto_switch_weekly_reset_first: false,
             auto_switch_threshold: default_auto_switch_threshold(),
@@ -1652,6 +1676,7 @@ impl Default for UserConfig {
             auto_switch_selected_account_ids: default_auto_switch_selected_account_ids(),
             codex_auto_switch_enabled: default_codex_auto_switch_enabled(),
             codex_auto_switch_while_running: false,
+            codex_auto_switch_order: CodexSwitchOrder::default(),
             codex_auto_switch_primary_threshold: default_codex_auto_switch_primary_threshold(),
             codex_auto_switch_secondary_threshold: default_codex_auto_switch_secondary_threshold(),
             codex_auto_switch_account_scope_mode: default_codex_auto_switch_account_scope_mode(),
@@ -3003,7 +3028,10 @@ pub fn init_server_status(actual_port: u16, auth_token: String) -> Result<(), St
         automation_version: super::automation_protocol::VERSION,
         automation_switch_targets: vec![super::automation_protocol::CODEBUDDY_CN_CLI_TARGET.into()],
         automation_query_targets: vec![super::automation_protocol::CODEBUDDY_CN_CLI_TARGET.into()],
-        automation_features: vec![super::automation_protocol::CLIENT_ACTIONS_FEATURE.into()],
+        automation_features: vec![
+            super::automation_protocol::CLIENT_ACTIONS_FEATURE.into(),
+            super::automation_protocol::PELICAN_TESTS_FEATURE.into(),
+        ],
     };
 
     save_server_status(&status)?;

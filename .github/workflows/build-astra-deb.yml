@@ -1,11 +1,16 @@
 name: "Build Astra Guard Linux .deb"
+run-name: "Build .deb (${{ inputs.profile || 'fast' }}) [${{ github.ref_name }}]"
 
 on:
   push:
     branches:
-      - "astra-guard-v1.6.5"
+      - "astra-guard-v1.6.6"
   workflow_dispatch:
     inputs:
+      profile:
+        description: "Build profile label (fast or optimized)"
+        required: false
+        default: "fast"
       opt_level:
         description: "Cargo opt-level (0=fastest, 3=full optimization)"
         required: false
@@ -21,7 +26,9 @@ on:
 
 jobs:
   build-deb:
+    name: "build-deb (${{ inputs.profile || 'fast' }})"
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     permissions:
       contents: read
     env:
@@ -35,8 +42,9 @@ jobs:
 
       - name: Install Linux build deps and mold
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
             libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
             libsecret-1-dev libssl-dev libnm-dev patchelf mold
 
@@ -53,6 +61,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: ". -> target"
+          key: ${{ inputs.profile || 'fast' }}-opt${{ inputs.opt_level || '0' }}-lto${{ inputs.lto || 'false' }}-cgu${{ inputs.codegen_units || '64' }}
 
       - name: Build frontend
         run: |
@@ -60,7 +69,7 @@ jobs:
           npm run sync-version
           npx vite build
 
-      - name: Build .deb (fast)
+      - name: Build .deb (${{ inputs.profile || 'fast' }})
         env:
           CARGO_PROFILE_RELEASE_OPT_LEVEL: ${{ inputs.opt_level || '0' }}
           RUSTFLAGS: "-C link-arg=-fuse-ld=mold"
@@ -70,7 +79,7 @@ jobs:
       - name: Upload .deb artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cockpit-tools-astra-guard-deb
+          name: cockpit-tools-astra-guard-deb-${{ inputs.profile || 'fast' }}
           retention-days: 7
           if-no-files-found: error
           path: target/release/bundle/deb/*.deb

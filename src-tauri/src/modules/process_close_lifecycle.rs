@@ -2956,7 +2956,7 @@ pub fn start_codex_with_args_and_env_and_egress(
         })?;
         let mut effective_extra_env: Vec<(String, String)> = extra_env.to_vec();
         effective_extra_env.extend(
-            launch_proxy.env_overrides()
+            launch_proxy.windows_desktop_env()
                 .into_iter()
                 .map(|(key, value)| (key.to_string(), value)),
         );
@@ -3062,7 +3062,7 @@ fn build_windows_codex_instance_command(
     for (key, value) in extra_env {
         cmd.env(key, value);
     }
-    cmd.env_remove("CODEX_CLI_PATH");
+    codex_desktop_cli::apply(&mut cmd, None);
     cmd.env("CODEX_HOME", codex_home);
     cmd.env("CODEX_ELECTRON_USER_DATA_PATH", app_user_data_dir);
     if should_detach_child() {

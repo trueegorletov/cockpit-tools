@@ -34,6 +34,56 @@ pub(super) fn add_compaction_trigger(body: &mut Value) -> Result<(), ServiceErro
     Ok(())
 }
 
+/// A standalone compact response is a *window*, not just its encrypted item.
+/// Its prefix can carry the only tool declarations, instructions, user messages,
+/// or settings. An inline trigger need not carry those tools in its ciphertext.
+/// Never infer redundancy from a marker alone. Only collapse an exact duplicate
+/// of the entire leading window with the very same identified checkpoint.
+pub(super) fn trim_redundant_compacted_history(body: &mut Value) -> bool {
+    if ["previous_response_id", "conversation", "conversation_id"]
+        .iter()
+        .any(|key| body.get(key).is_some_and(|v| !v.is_null()))
+    {
+        return false;
+    }
+    let Some(items) = body.get_mut("input").and_then(Value::as_array_mut) else {
+        return false;
+    };
+    let Some(index) = items.iter().position(|item| item["type"] == "compaction") else {
+        return false;
+    };
+    let window = index + 1;
+    // Older checkpoints omit status. Identical partial checkpoints are still incomplete.
+    let marker = &items[index];
+    if window > (items.len() - 1) / 2
+        || marker.get("status").is_some_and(|status| status != "completed")
+        || !["id", "encrypted_content"].iter().all(|key| {
+            marker[*key].as_str().is_some_and(|s| !s.trim().is_empty())
+        })
+        || items[window + index] != *marker
+        || items[..window] != items[window..2 * window]
+    {
+        return false;
+    }
+    // No partial conversations, unrecognised extensions, or in-flight tool
+    // pairs. A newer invocation may refer to any of the original item IDs.
+    let ordinary = |item: &Value| match item["type"].as_str() {
+        Some("message") | None => matches!(item["role"].as_str(),
+            Some("user" | "developer" | "system" | "assistant")),
+        Some("additional_tools" | "configuration_update") => true,
+        _ => false,
+    };
+    let tail = &items[2 * window..];
+    if !items[..index].iter().all(ordinary)
+        || !tail.iter().all(ordinary)
+        || !tail.iter().any(|item| item["role"] == "user")
+    {
+        return false;
+    }
+    items.drain(..window);
+    true
+}
+
 pub(super) fn adapt_compaction_response(response: &mut Value) -> Result<(), ServiceError> {
     if !response["output"].as_array().is_some_and(|items| {
         items.iter().any(|item| {
@@ -283,6 +333,148 @@ fn normalize_builtin_tools(body: &mut Value) {
             for entry in tools {
                 tool(entry);
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod compact_history_tests {
+    use super::*;
+
+    #[test]
+    fn retains_unique_history_before_a_fresh_user_turn() {
+        let mut body = json!({"input":[
+            {"type":"message","role":"user","content":"old"},
+            {"type":"compaction","encrypted_content":"cipher"},
+            {"type":"message","role":"user","content":"new"}
+        ]});
+        let original = body.clone();
+        assert!(!trim_redundant_compacted_history(&mut body));
+        assert_eq!(body, original);
+    }
+
+    #[test]
+    fn preserves_compaction_window_with_inline_tools_and_instructions() {
+        let mut body = json!({"input":[
+            {"type":"message","role":"system","content":"system policy"},
+            {"type":"message","role":"developer","content":"current instructions"},
+            {"type":"additional_tools","role":"developer","tools":[
+                {"type":"function","name":"inspect_file","parameters":{"type":"object"}}
+            ]},
+            {"type":"message","role":"user","content":"original constraints"},
+            {"type":"configuration_update","reasoning":{"effort":"max"}},
+            {"type":"function_call","name":"inspect_file","arguments":"{}","call_id":"probe"},
+            {"type":"function_call_output","call_id":"probe","output":"already checked"},
+            {"type":"compaction","id":"cmp_1","encrypted_content":"opaque-state"},
+            {"type":"message","role":"user","content":"continue"}
+        ]});
+        let original = body.clone();
+        assert!(!trim_redundant_compacted_history(&mut body));
+        assert_eq!(body, original);
+    }
+
+    #[test]
+    fn keeps_terminal_or_unavailable_compaction() {
+        for input in [
+            json!([{ "type":"message","role":"user","content":"old" }, { "type":"compaction","encrypted_content":"cipher" }]),
+            json!([{ "type":"message","role":"user","content":"old" }, { "type":"compaction","encrypted_content":"" }, { "type":"message","role":"user","content":"new" }]),
+        ] {
+            let mut body = json!({"input":input.clone()});
+            assert!(!trim_redundant_compacted_history(&mut body));
+            assert_eq!(body["input"], input);
+        }
+    }
+
+    fn duplicated_window() -> Value {
+        let mut items = vec![
+            json!({"type":"message","role":"developer","content":"preserve instructions"}),
+            json!({"type":"additional_tools","tools":[{"type":"function","name":"probe"}]}),
+            json!({"type":"message","role":"user","content":"save the complete track"}),
+            json!({"type":"compaction","id":"cmp_a","encrypted_content":"opaque"}),
+        ];
+        items.extend_from_within(..);
+        items.push(json!({"type":"configuration_update","reasoning":{"effort":"max"}}));
+        items.push(json!({"role":"user","content":"continue"}));
+        json!({"input":items, "tools":[{"type":"web_search"}], "instructions":"keep this"})
+    }
+
+    #[test]
+    fn only_an_exact_repeated_window_is_collapsed_once() {
+        for status in [None, Some("completed")] {
+            let mut body = duplicated_window();
+            if let Some(status) = status {
+                for i in [3, 7] {
+                    body["input"][i]["status"] = json!(status);
+                }
+            }
+            let mut expected = body.clone();
+            expected["input"].as_array_mut().unwrap().drain(..4);
+            assert!(trim_redundant_compacted_history(&mut body));
+            assert_eq!(body, expected);
+            assert!(!trim_redundant_compacted_history(&mut body));
+            assert_eq!(body, expected);
+        }
+    }
+
+    #[test]
+    fn identical_unfinished_checkpoints_do_not_replace_history() {
+        for status in [json!("in_progress"), json!("failed"), json!("incomplete"), Value::Null] {
+            let mut body = duplicated_window();
+            for i in [3, 7] {
+                body["input"][i]["status"] = status.clone();
+            }
+            let original = body.clone();
+            assert!(!trim_redundant_compacted_history(&mut body), "{status}");
+            assert_eq!(body, original);
+        }
+    }
+
+    #[test]
+    fn does_not_trim_pending_tool_receipt() {
+        for kind in [
+            "function_call_output", "computer_call_output", "custom_tool_call_output",
+            "tool_call_output", "mcp_tool_call_output", "tool_search_output",
+        ] {
+            let mut body = duplicated_window();
+            body["input"][8] = json!({"type":kind, "call_id":"call_1", "output":"done"});
+            let original = body.clone();
+            assert!(!trim_redundant_compacted_history(&mut body), "{kind}");
+            assert_eq!(body, original);
+        }
+    }
+
+    #[test]
+    fn incomplete_latest_compaction_does_not_fall_back_to_an_older_marker() {
+        let mut body = duplicated_window();
+        body["input"][8] = json!({
+            "type":"compaction", "id":"cmp_b", "status":"incomplete", "encrypted_content":"partial"
+        });
+        let original = body.clone();
+        assert!(!trim_redundant_compacted_history(&mut body));
+        assert_eq!(body, original);
+    }
+
+    #[test]
+    fn ambiguous_anchored_or_inflight_history_is_preserved() {
+        for variant in 0..12 {
+            let mut body = duplicated_window();
+            match variant {
+                0 => body["previous_response_id"] = json!("resp_parent"),
+                1 => body["conversation_id"] = json!("conv_owner"),
+                2 => body["conversation"] = json!({"id":"conv_owner"}),
+                3 => body["input"][7]["id"] = json!("cmp_b"),
+                4 => body["input"][7]["encrypted_content"] = json!("new-state"),
+                5 => body["input"][5]["tools"][0]["name"] = json!("different"),
+                6 => body["input"][4]["content"] = json!("new instructions"),
+                7 => body["input"][9] = json!({"type":"function_call_output","call_id":"pending","output":"ok"}),
+                8 => body["input"][8] = json!({"type":"context_compaction","encrypted_content":"next"}),
+                9 => for i in [3, 7] { body["input"][i]["id"] = Value::Null; },
+                10 => for i in [3, 7] { body["input"][i]["encrypted_content"] = json!(" "); },
+                _ => for i in [0, 4] { body["input"][i] = json!({"type":"unknown_extension"}); },
+            }
+            let original = body.clone();
+            assert!(!trim_redundant_compacted_history(&mut body), "{variant}");
+            assert_eq!(body, original, "{variant}");
         }
     }
 }

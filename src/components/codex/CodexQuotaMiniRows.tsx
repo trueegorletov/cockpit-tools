@@ -1,3 +1,9 @@
+import {
+  formatCodexResetTime,
+  getCodexQuotaClass,
+  getCodexSkydiveUsage,
+  type CodexAccount,
+} from "../../types/codex";
 import type { UnifiedQuotaMetric } from "../../presentation/platformAccountPresentation";
 import {
   estimateCodexWindowFullCostUsd,
@@ -109,18 +115,57 @@ function CodexQuotaMiniRow({
   );
 }
 
+function SkydiveQuotaRow({ usage, t }: {
+  usage: NonNullable<ReturnType<typeof getCodexSkydiveUsage>>;
+  t: Translate;
+}) {
+  const { percent, trial, resetAt, checkedAt } = usage;
+  const badge = trial ? t("codex.skydive.trial", "Trial") : undefined;
+  const estimate = trial ? t("codex.skydive.trialRemaining", {
+    defaultValue: "≈{{minutes}} / 60 min left",
+    minutes: (60 * percent / 100).toLocaleString(undefined, { maximumFractionDigits: 1 }),
+  }) : undefined;
+  const reset = formatCodexResetTime(resetAt, t);
+  const checked = checkedAt ? new Date(checkedAt * 1000).toLocaleString() : undefined;
+  const detail = [badge, estimate, reset, checked].filter(Boolean).join(" · ");
+  const quotaClass = getCodexQuotaClass(percent);
+  return (
+    <div className="codex-quota-mini" title={detail}>
+      <div className="codex-quota-mini-head codex-skydive-head">
+        <span className="codex-quota-mini-label" title="Skydive">Skydive</span>
+        {badge && <span className="codex-skydive-trial" title={badge}>{badge}</span>}
+      </div>
+      <div className="codex-quota-mini-meter">
+        <div className="codex-quota-mini-track" aria-hidden="true">
+          <div className={`codex-quota-mini-bar ${quotaClass}`} style={{ width: `${percent}%` }} />
+        </div>
+        <span className={`codex-quota-mini-pct ${quotaClass}`}>
+          {percent.toLocaleString(undefined, { maximumFractionDigits: 1 })}%
+        </span>
+      </div>
+      {estimate && <div className="codex-quota-mini-reset">{estimate}</div>}
+      {reset && <div className="codex-quota-mini-reset">{reset}</div>}
+    </div>
+  );
+}
+
 export function CodexQuotaMiniRows({
   items,
+  account,
   t,
 }: {
   items: UnifiedQuotaMetric[];
+  account?: CodexAccount;
   t: Translate;
 }) {
+  const skydive = getCodexSkydiveUsage(account);
+  if (!items.length && !skydive) return null;
   return (
     <div className="codex-quota-mini-list">
       {items.map((item) => (
         <CodexQuotaMiniRow key={item.key} item={item} t={t} />
       ))}
+      {skydive && <SkydiveQuotaRow usage={skydive} t={t} />}
     </div>
   );
 }

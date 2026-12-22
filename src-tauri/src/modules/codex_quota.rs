@@ -13,6 +13,7 @@ use std::sync::Arc;
 
 // 使用 wham/usage 端点（Quotio 使用的）
 const USAGE_URL: &str = "https://chatgpt.com/backend-api/wham/usage";
+const SKYDIVE_USAGE_URL: &str = "https://chatgpt.com/backend-api/wham/usage?source=skydive";
 const PROFILE_USAGE_URL: &str = "https://chatgpt.com/backend-api/wham/profiles/me";
 const RESET_CREDITS_URL: &str = "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits";
 const RESET_CREDITS_CONSUME_URL: &str =
@@ -935,9 +936,15 @@ async fn resolve_subscription_status_snapshot(
     if !has_active_entitlement {
         snapshot.plan_type = subscriptions.plan_type.or(snapshot.plan_type);
     }
-    snapshot.subscription_active_until = subscriptions
-        .subscription_active_until
-        .or(snapshot.subscription_active_until);
+    // A renewal can already be active while subscriptions still returns the
+    // previous billing period. Only a current detail may replace live access.
+    if !has_active_entitlement
+        || !subscription_missing_or_expired(subscriptions.subscription_active_until.as_deref())
+    {
+        snapshot.subscription_active_until = subscriptions
+            .subscription_active_until
+            .or(snapshot.subscription_active_until);
+    }
     Ok(snapshot)
 }
 
@@ -1105,11 +1112,174 @@ async fn fetch_quota_at(
     let usage: UsageResponse =
         serde_json::from_str(&body).map_err(|e| format!("解析 JSON 失败: {}", e))?;
 
-    let quota = parse_quota_from_usage(&usage, &body)?;
+    let mut quota = parse_quota_from_usage(&usage, &body)?;
+    if usage_url == USAGE_URL && !import_preview {
+        if let Some(raw) = quota.raw_data.as_mut().and_then(serde_json::Value::as_object_mut) {
+            raw.remove("cockpit_skydive");
+            if let Some(usage) = fetch_skydive_usage(account, account_id.as_deref()).await {
+                raw.insert("cockpit_skydive".into(), json!({
+                    "checked_at": chrono::Utc::now().timestamp(),
+                    "usage": usage,
+                }));
+            }
+        }
+    }
     let plan_type = usage.plan_type.clone();
 
     restrictions::observe_account(account, restrictions::QUOTA, "usage_response", observation_started, false).await;
     Ok(FetchQuotaResult { quota, plan_type })
+}
+
+// Only the source-specific usage response describes the Skydive quota.
+async fn fetch_skydive_usage(
+    account: &CodexAccount,
+    account_id: Option<&str>,
+) -> Option<serde_json::Value> {
+    let account_id = account_id?;
+    if account.is_agent_identity_auth()
+        || account.is_api_key_auth()
+        || account.is_web_session_auth()
+    {
+        return None;
+    }
+    let timeout = std::time::Duration::from_secs(8);
+    let builder = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none());
+    let client = tokio::time::timeout(
+        timeout,
+        crate::modules::codex_proxy_runtime::client_builder(account, builder),
+    )
+    .await
+    .ok()?
+    .ok()?
+    .build()
+    .ok()?;
+    tokio::time::timeout(timeout, request_skydive_usage(&client, account, account_id))
+        .await
+        .ok()?
+}
+
+async fn request_skydive_usage(
+    client: &reqwest::Client,
+    account: &CodexAccount,
+    account_id: &str,
+) -> Option<serde_json::Value> {
+    let response: serde_json::Value = client
+        .get(SKYDIVE_USAGE_URL)
+        .headers(build_codex_api_headers(account, Some(account_id)).ok()?)
+        .header("OAI-App-Brand", "chatgpt")
+        .header("x-openai-codex-pricing-chooser", "1")
+        .send()
+        .await
+        .ok()?
+        .error_for_status()
+        .ok()?
+        .json()
+        .await
+        .ok()?;
+    parse_skydive_usage(&response, account_id, &account.email)
+}
+
+fn parse_skydive_usage(
+    response: &serde_json::Value,
+    account_id: &str,
+    email: &str,
+) -> Option<serde_json::Value> {
+    if response.get("account_id")?.as_str()? != account_id
+        || !response.get("email")?.as_str()?.eq_ignore_ascii_case(email)
+    {
+        return None;
+    }
+    let limit = response.get("rate_limit")?;
+    let windows = ["primary_window", "secondary_window"]
+        .into_iter()
+        .filter_map(|key| {
+            let window = limit.get(key)?;
+            let used = window.get("used_percent")?.as_f64()?;
+            if !used.is_finite() || !(0.0..=100.0).contains(&used) {
+                return None;
+            }
+            Some((window, used))
+        });
+    // A trial is its own weekly allowance. For shared plans, show the most
+    // restrictive of the two usage windows and its associated reset time.
+    let (window, used) = windows.max_by(|(left, left_used), (right, right_used)| {
+        let trial = |value: &serde_json::Value| {
+            value.get("is_trial").and_then(serde_json::Value::as_bool) == Some(true)
+        };
+        trial(left)
+            .cmp(&trial(right))
+            .then_with(|| left_used.total_cmp(right_used))
+    })?;
+    let reset_at = window.get("reset_at").and_then(serde_json::Value::as_i64);
+    Some(json!({
+        "remaining_percent": 100.0 - used,
+        "is_trial": window.get("is_trial").and_then(serde_json::Value::as_bool) == Some(true),
+        "reset_at": reset_at,
+        "will_reset": window.get("will_reset").and_then(serde_json::Value::as_bool),
+        "allowed": limit.get("allowed").and_then(serde_json::Value::as_bool),
+        "limit_reached": limit.get("limit_reached").and_then(serde_json::Value::as_bool),
+    }))
+}
+
+#[cfg(test)]
+mod skydive_usage_tests {
+    use super::*;
+
+    #[test]
+    fn trial_usage_is_independent_of_shared_limits_and_validated() {
+        let mut response = json!({
+            "account_id": "account-a",
+            "email": "a@example.com",
+            "rate_limit": {
+                "allowed": true,
+                "limit_reached": false,
+                "primary_window": {"used_percent": 25, "is_trial": true, "reset_at": 2000000000, "will_reset": true},
+                "secondary_window": {"used_percent": 99},
+            }
+        });
+        let parse =
+            |value: &serde_json::Value| parse_skydive_usage(value, "account-a", "a@example.com");
+        let usage = parse(&response).unwrap();
+        assert_eq!(usage["remaining_percent"].as_f64(), Some(75.0));
+        assert_eq!(usage["is_trial"], true);
+        assert_eq!(usage["reset_at"], 2000000000);
+        response["rate_limit"]["primary_window"]["used_percent"] = json!(100);
+        assert_eq!(
+            parse(&response).unwrap()["remaining_percent"].as_f64(),
+            Some(0.0)
+        );
+        response["rate_limit"]["primary_window"]["used_percent"] = json!(0);
+        assert_eq!(
+            parse(&response).unwrap()["remaining_percent"].as_f64(),
+            Some(100.0)
+        );
+        response["email"] = json!("b@example.com");
+        assert!(parse(&response).is_none());
+        response["email"] = json!("a@example.com");
+        response["account_id"] = json!("account-b");
+        assert!(parse(&response).is_none());
+    }
+
+    #[test]
+    fn shared_usage_selects_the_most_restrictive_window() {
+        let mut response = json!({
+            "account_id": "account-a",
+            "email": "a@example.com",
+            "rate_limit": {
+                "primary_window": {"used_percent": 10, "reset_at": 2000000000},
+                "secondary_window": {"used_percent": 75, "reset_at": 2000000100},
+            }
+        });
+        let parse =
+            |value: &serde_json::Value| parse_skydive_usage(value, "account-a", "a@example.com");
+        let usage = parse(&response).unwrap();
+        assert_eq!(usage["remaining_percent"].as_f64(), Some(25.0));
+        assert_eq!(usage["reset_at"], 2000000100);
+        assert_eq!(usage["is_trial"], false);
+        response["rate_limit"]["primary_window"]["used_percent"] = json!(101);
+        response["rate_limit"]["secondary_window"]["used_percent"] = json!(-1);
+        assert!(parse(&response).is_none());
+    }
 }
 
 fn validate_usage_identity(account: &CodexAccount, body: &str) -> Result<(), String> {
@@ -2515,4 +2685,29 @@ async fn refresh_all_quotas_with_options(
         priority,
     )
     .await
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn regression_renewed_entitlement_survives_stale_subscription_detail() {
+    let account = CodexAccount::new("a".into(), "a@example.invalid".into(),
+        crate::models::codex::CodexTokens {
+            id_token: String::new(), access_token: String::new(), refresh_token: None,
+        });
+    let future = "2099-01-01T00:00:00Z";
+    let old = "2020-01-01T00:00:00Z";
+    for (entitlement, detail, expected) in [
+        (future, old, future), (future, "2098-01-01T00:00:00Z", "2098-01-01T00:00:00Z"),
+        (old, future, future), (old, old, old),
+    ] {
+        let snapshot = SubscriptionStatusSnapshot {
+            account_id: Some("workspace".into()),
+            plan_type: Some("chatgptprolite".into()),
+            subscription_active_until: Some(entitlement.into()),
+        };
+        let result = resolve_subscription_status_snapshot(&account, snapshot, async |id| {
+            Ok(parse_subscription_snapshot(&json!({"active_until":detail,"plan_type":"prolite"}), id))
+        }).await.unwrap();
+        assert_eq!(result.subscription_active_until.as_deref(), Some(expected));
+    }
 }
