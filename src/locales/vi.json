@@ -435,6 +435,9 @@
       "unauthorized": "Không thể xác thực yêu cầu tự động hóa tài khoản cục bộ.",
       "invalidAccountId": "Nhập mã tài khoản từ nền tảng đã chọn hoặc danh sách thành viên dịch vụ API.",
       "accountNotFound": "Không tìm thấy tài khoản trên nền tảng đã chọn.",
+      "invalidTag": "Thẻ không được để trống và không được dài quá 20 ký tự.",
+      "groupNotFound": "Không tìm thấy nhóm tài khoản Codex được yêu cầu.",
+      "groupNameAmbiguous": "Có nhiều nhóm tài khoản Codex cùng tên này. Hãy dùng ID nhóm thay thế.",
       "operationFailed": "Cockpit Tools không thể hoàn tất thao tác. Hãy xem nhật ký ứng dụng.",
       "appPathMissing": "Đặt đường dẫn ứng dụng khách trong Cockpit Tools rồi thử chuyển tài khoản lại.",
       "appPathMissingAfterSwitch": "Đã chuyển tài khoản. Đặt đường dẫn ứng dụng khách trước khi khởi động.",
@@ -522,6 +525,7 @@
       "directLargeRequestTimeout": "Gửi yêu cầu lớn ({{size}}) tới {{target}} đã hết thời gian chờ trước khi nhận phản hồi. Lịch sử hoặc hình ảnh quá lớn có thể vượt quá thời gian tải lên hoặc xử lý upstream; hãy nén hội thoại hoặc tạo hội thoại mới rồi thử lại."
     },
     "codexUsage": {
+      "choiceCatalogMissing": "Thêm mô hình vào danh mục nhà cung cấp và lưu. Thử nghiệm dùng tuyến tạm thời.",
       "averageRemaining": "Còn lại TB",
       "choiceNext": "Yêu cầu sau",
       "choiceAuto": "Tự động",
@@ -2527,6 +2531,22 @@
   },
   "accounts": {
     "agyQuota": {
+      "methods": "Cách tra hạn mức",
+      "timeout": "Tra hạn mức quá thời gian",
+      "official": "CLI chính thức (khuyên dùng)",
+      "officialHint": "Mặc định dùng CLI agy chính thức để kiểm tra hạn mức. Không tự động đổi cách khi gặp lỗi.",
+      "directRisk": "Tra trực tiếp bằng token (rủi ro)",
+      "quotaDenied": "Không có quyền xem hạn mức",
+      "subscriptionRequired": "Cần gói đăng ký",
+      "identityMismatch": "Tài khoản CLI không khớp",
+      "directWarning": "Mục 6 trong điều khoản của Google cấm ứng dụng bên thứ ba sử dụng trực tiếp thông tin xác thực OAuth của Antigravity bên ngoài môi trường chạy chính thức. Vi phạm có thể khiến quyền truy cập Antigravity bị tạm ngưng.",
+      "selected": "Hiện tại: {{method}}",
+      "enableDirect": "Tra trực tiếp cho tài khoản này",
+      "restoreCli": "Quay lại CLI",
+      "directScope": "Chỉ với tài khoản này, Cockpit sẽ gửi mã truy cập trực tiếp đến Google khi tra hạn mức thủ công và tự động. Bạn có thể quay lại CLI bất cứ lúc nào.",
+      "switchedFailed": "Đã đổi cách tra nhưng chưa lấy được hạn mức. Hãy thử lại hoặc đổi về cách cũ.",
+      "terms": "Điều khoản Google",
+      "faq": "Câu hỏi thường gặp",
       "userinfoConnectionClosed": "Đã ngắt kết nối với Google",
       "queryFailed": "Truy vấn agy thất bại",
       "cliDiagnostic": "Môi trường CLI",
@@ -2549,7 +2569,7 @@
       "install": {
         "bannerMissingTitle": "Cài agy CLI",
         "bannerOutdatedTitle": "agy v{{current}} đã cũ (cần v{{minimum}}+)",
-        "bannerDesc": "Đăng nhập hợp nhất và gia hạn phiên cần agy v{{version}} trở lên.",
+        "bannerDesc": "Đăng nhập và gia hạn phiên cần agy v{{version}} trở lên.",
         "installAction": "Cài nhanh agy",
         "upgradeAction": "Cập nhật agy",
         "configureAction": "Đặt đường dẫn",
@@ -2560,7 +2580,7 @@
         "statusReady": "Sẵn sàng (v{{version}})",
         "statusOutdated": "Phiên bản cũ (v{{version}})",
         "minimumVersionLabel": "Phiên bản tối thiểu",
-        "versionRequirements": "Hạn mức v{{quota}}+ · Đăng nhập hợp nhất v{{login}}+",
+        "versionRequirements": "Hạn mức v{{quota}}+ · Đăng nhập v{{login}}+",
         "currentPathLabel": "Đường dẫn đang dùng",
         "defaultPathLabel": "Vị trí cài mặc định",
         "autoSectionTitle": "Cài tự động từ nguồn chính thức",
@@ -2587,7 +2607,7 @@
           "generic": "Cài đặt agy thất bại: {{error}}"
         }
       },
-      "unsupported": "Tài khoản Team / Enterprise này chưa hỗ trợ hiển thị hạn mức",
+      "unsupported": "Hiện chưa thể hiển thị hạn mức của tài khoản này.",
       "unsupportedShort": "Không hỗ trợ"
     },
     "recycleBinDescription": "Các tài khoản đã xóa được lưu cục bộ và có thể khôi phục hoặc xuất. Khi khôi phục, ứng dụng không tự chuyển tài khoản đang dùng hoặc khởi chạy trình khách.",
@@ -2786,6 +2806,8 @@
       "success": "Xác thực OAuth thành công",
       "failed": "Xác thực OAuth thất bại: {{error}}",
       "hint": "Chúng tôi khuyên bạn nên hoàn tất kết nối Google OAuth trong trình duyệt của mình.",
+      "pendingHint": "Lưu email và ghi chú ngay. Bạn có thể đăng nhập sau từ thẻ tài khoản.",
+      "targetHint": "Đăng nhập bằng tài khoản Google ở trên rồi dán mã ủy quyền.",
       "pendingEmailPlaceholder": "Nhập email tài khoản Google",
       "start": "Bắt đầu xác thực OAuth",
       "continue": "Tôi đã xác thực, tiếp tục",
@@ -2796,13 +2818,18 @@
       "modeUnified": "Qua Google",
       "openGoogle": "Đăng nhập bằng Google",
       "authorizeNow": "Cấp quyền ngay",
+      "method": "Cách đăng nhập",
+      "unifiedRecommended": "Hợp nhất (khuyên dùng)",
+      "legacyCompatibility": "Cũ (chế độ tương thích)",
+      "tryLegacy": "Thử cách đăng nhập cũ",
+      "legacyWarning": "Cách cũ lưu tài khoản trước khi kiểm tra hạn mức. Google vẫn có thể yêu cầu xác minh. Cách này có thể không tương thích hoặc ngừng hoạt động.",
       "unifiedHint": "Đăng nhập Google trong trình duyệt rồi sao chép mã hiển thị trên trang.",
       "unifiedCallbackPlaceholder": "Dán mã từ Google",
-      "unifiedCliRequired": "OAuth Hợp nhất / Team cần agy CLI chính thức (v1.5.28+). Vui lòng cài đặt hoặc cấu hình trước.",
+      "unifiedCliRequired": "OAuth cần agy CLI chính thức (v1.5.28+). Vui lòng cài đặt hoặc cấu hình trước.",
       "cliProbeTimeout": "Hết thời gian kiểm tra phiên bản agy. Hãy thử lại.",
       "cliProbeFailed": "Không thể chạy agy để kiểm tra phiên bản. Hãy kiểm tra đường dẫn CLI rồi thử lại.",
       "cliProbeInvalidVersion": "Không nhận dạng được phiên bản agy. Hãy kiểm tra kết quả của agy --version.",
-      "unifiedCliOutdated": "Phiên bản agy CLI hiện tại quá cũ cho OAuth Hợp nhất / Team. Vui lòng nâng cấp lên v1.5.28+.",
+      "unifiedCliOutdated": "Phiên bản agy CLI hiện tại quá cũ cho OAuth. Vui lòng nâng cấp lên v1.5.28+.",
       "googleCallbackError": "Google trả về lỗi OAuth ({{error}}). Với tài khoản Workspace / Team / Enterprise, hãy chuyển sang chế độ \"Hợp nhất (agy)\" và thử lại."
     },
     "token": {
@@ -3459,6 +3486,11 @@
       }
     },
     "quotaHistory": {
+      "projection": "Ước tính khi chu kỳ không đổi, không dùng thêm hay gia hạn",
+      "pool": "Tổng quan nhóm",
+      "reserve": "Dự phòng tuần",
+      "expiresFirst": "Hết hạn trước khi đặt lại",
+      "poolHint": "24 giờ, mỗi 15 phút. Tài khoản có trọng số bằng nhau. Khoảng trống là thiếu dữ liệu. Mức tăng là ước tính.",
       "storage": {
         "title": "Lưu trữ lịch sử",
         "recordCount": "Số bản ghi",
@@ -3555,7 +3587,7 @@
     },
     "launchErrors": {
       "guardianBudgetRepairFailed": "Codex không thể xác minh việc sửa ngân sách Guardian. Hãy kiểm tra cài đặt Guardian của phiên bản này ({{path}}) rồi thử lại.",
-      "sessionRestoreFailed": "Sửa phiên thất bại và khôi phục bản sao lưu chưa hoàn tất. Đã dừng khởi chạy; hãy kiểm tra nhật ký và bản sao lưu trước khi thử lại.",
+      "sessionRestoreFailed": "Sửa phiên thất bại và khôi phục bản sao lưu chưa hoàn tất. Hãy kiểm tra nhật ký và bản sao lưu trước khi thử lại.",
       "bindingFailed": "Không thể xác nhận tài khoản liên kết. Đã dừng khởi động; hãy thử chuyển tài khoản lại.",
       "processScanFailed": "Không thể kiểm tra các tiến trình nền cũ. Đã dừng khởi động; hãy thử lại.",
       "proxyEntryFailed": "Không thể khởi động proxy đã cấu hình. Không sử dụng tuyến thay thế; hãy thử lại.",
@@ -3688,6 +3720,7 @@
         "weekly": "Tuần"
       },
       "sessionResume": {
+        "quotaResume": "Tiếp tục khi hạn mức phục hồi trong 24 giờ (giữ ứng dụng mở)",
         "waitSeconds": "Thời gian chờ tối đa để mỗi phiên sẵn sàng (giây)",
         "allRunning": "Tất cả phiên đang chạy trước khi dừng",
         "allRunningHint": "Chỉ dành cho phiên bản máy tính. Sau khi đợi Codex tự khôi phục, gửi lời nhắc bên dưới một lần đến mỗi phiên vẫn bị gián đoạn do lần dừng này.",
@@ -4828,6 +4861,7 @@
         "confirm": "Sao chép phiên"
       },
       "repairModal": {
+        "restorePins": "Khôi phục ghim từ bản sao lưu",
         "historyDuplicateOrdinals": "Các lịch sử sau có số thứ tự bị trùng. Sửa chỉ mục lịch sử sẽ bỏ qua chúng và sửa toàn bộ không thể tiếp tục. Chọn “Sửa chỉ mục trò chuyện” cho các phiên khác.\n{{details}}",
         "projectsDeferredAction": "Thoát phiên bản rồi chọn Dự án cục bộ trong hộp thoại sửa phiên.",
         "projectsStopHint": "Thoát các phiên bản đã chọn trước khi khôi phục. Bạn có thể xem trước thay đổi ngay.",
@@ -5504,7 +5538,7 @@
         "modelCustom": "Mô hình tùy chỉnh…",
         "modelLabel": "Mô hình kiểm tra",
         "modelCustomPlaceholder": "ID mô hình, vd. gpt-6.1-sol",
-        "modelHint": "Tùy chọn: mô hình chung. Để trống sẽ tự chọn từ danh mục."
+        "modelHint": "Tùy chọn: mô hình chung. Để trống sẽ tự chọn từ danh mục. Kiểm thử không thay đổi danh mục mô hình đã lưu mà nhóm tài khoản sử dụng."
       },
       "enableAndStart": "Chạy",
       "instance": {
@@ -9943,6 +9977,17 @@
       "executeInTerminal": "Chạy trong terminal",
       "startSuccess": "Đã khởi động Claude"
     },
+    "subscription": {
+      "label": "Gói đăng ký",
+      "active": "Đang hoạt động",
+      "ending": "Kết thúc {{date}}",
+      "ended": "Đã kết thúc",
+      "paused": "Tạm dừng",
+      "paymentFailed": "Thanh toán thất bại",
+      "renews": "Gia hạn {{date}}",
+      "until": "Đến {{date}}",
+      "accessUntil": "Dùng được đến {{date}}"
+    },
     "quota": {
       "title": "Hạn mức",
       "fiveHour": "Phiên hiện tại",
@@ -9951,6 +9996,8 @@
       "extra": "Mức dùng thêm",
       "empty": "Chưa có hạn mức",
       "unsupported": "Không làm mới",
+      "sessionInvalid": "Đăng nhập hết hiệu lực",
+      "sessionInvalidHint": "Thông tin đăng nhập này không còn hiệu lực nên hạn mức hiển thị đã cũ. Hãy đăng nhập lại. Nếu không thể đăng nhập, tài khoản có thể đã bị vô hiệu hóa.",
       "updatedAt": "Cập nhật: {{time}}",
       "resetAt": "{{label}} đặt lại: {{time}}",
       "refreshSuccess": "Đã làm mới hạn mức",
@@ -10603,6 +10650,8 @@
       "allAccounts": "Tất cả tài khoản"
     },
     "dataDir": {
+      "keepDeleted": "Giữ mức sử dụng",
+      "clearDeleted": "Dừng lưu và xóa thống kê của các cuộc trò chuyện đã xóa?",
       "label": "Thư mục dữ liệu:",
       "customBadge": "Tùy chỉnh",
       "choose": "Đổi thư mục",
@@ -11503,5 +11552,66 @@
     "currentHint": "Tài khoản này đang hoạt động. Không cần chuyển lại.",
     "hidden": "Không thấy tài khoản. Kiểm tra tìm kiếm, bộ lọc và nhóm hoặc tải lại danh sách.",
     "disabled": "Xem gợi ý của nút và trạng thái tài khoản."
+  },
+  "remoteEnv": {
+    "localLabel": "Môi trường cục bộ",
+    "localShort": "Cục bộ",
+    "localSub": "Quản lý tài khoản ứng dụng cục bộ và CLI",
+    "currentRemotePrefix": "SSH từ xa",
+    "switchTooltip": "Chuyển đổi môi trường (Cục bộ / Máy chủ SSH từ xa)",
+    "environmentMenuTitle": "Chuyển môi trường",
+    "manageServers": "Quản lý máy chủ SSH...",
+    "manageShort": "Quản lý máy chủ",
+    "returnToLocal": "Quay về cục bộ",
+    "bannerTitle": "Môi trường SSH từ xa",
+    "unmanagedDetected": "Phát hiện tài khoản từ xa chưa quản lý: {{label}}",
+    "remoteActiveLabel": "Tài khoản từ xa đang dùng: {{label}}",
+    "filterAll": "Tất cả tài khoản",
+    "filterBound": "Chỉ gắn với máy chủ này",
+    "importing": "Đang nhập...",
+    "importRemoteAccount": "Nhập vào kho dùng chung",
+    "importedSuccess": "Đã nhập tài khoản từ xa: {{label}}",
+    "probing": "Đang dò...",
+    "probeNow": "Dò từ xa",
+    "usedByLocal": "Đang dùng trên máy cục bộ",
+    "usedByRemote": "Đang dùng trên máy chủ SSH {{name}}",
+    "unbindHostTooltip": "Bỏ gắn khỏi máy chủ SSH này",
+    "bindHostTooltip": "Gắn vào máy chủ SSH này để lọc nhanh",
+    "boundBadge": "Đã gắn",
+    "bindAction": "Gắn máy chủ",
+    "switchSuccess": "Đã chuyển máy chủ {{env}} sang {{label}}",
+    "switchRemoteAction": "Chuyển tài khoản trên máy chủ SSH từ xa",
+    "modalTitle": "Máy chủ SSH từ xa",
+    "modalSubtitle": "Quản lý môi trường SSH độc lập để chuyển tài khoản Codex, Claude Code và Antigravity không ảnh hưởng máy cục bộ.",
+    "savedServers": "Máy chủ SSH đã cấu hình",
+    "newServer": "Tạo mới",
+    "emptyList": "Chưa có máy chủ SSH nào. Hãy nhập biểu mẫu hoặc quét từ ~/.ssh/config.",
+    "currentlyActive": "Đang chọn",
+    "enterEnv": "Truy cập",
+    "testing": "Đang thử...",
+    "testConn": "Kiểm tra",
+    "connectionOk": "Kết nối thành công",
+    "saved": "Đã lưu cấu hình máy chủ SSH",
+    "deleted": "Đã xóa máy chủ SSH",
+    "noSshConfigHosts": "Không tìm thấy mục Host hợp lệ trong ~/.ssh/config",
+    "editServer": "Sửa máy chủ SSH",
+    "addServer": "Thêm máy chủ SSH",
+    "scanSshConfig": "Quét ~/.ssh/config",
+    "fieldName": "Tên hiển thị",
+    "fieldMode": "Chế độ kết nối",
+    "modeSshConfig": "Dùng Host từ ~/.ssh/config (khuyên dùng, hỗ trợ ProxyJump)",
+    "modeDirect": "Kết nối trực tiếp (Host / Cổng / Người dùng + Agent hoặc khóa)",
+    "fieldHostAlias": "Bí danh Host trong SSH Config",
+    "fieldConfigFile": "Đường dẫn SSH Config tùy chỉnh (tùy chọn)",
+    "fieldHost": "Địa chỉ máy chủ",
+    "fieldPort": "Cổng",
+    "fieldUsername": "Tên người dùng",
+    "fieldAuth": "Xác thực",
+    "authAgent": "SSH Agent / Khóa mặc định",
+    "authPrivateKey": "Tệp khóa riêng tư",
+    "fieldKeyPath": "Đường dẫn khóa riêng tư",
+    "fieldCodexHome": "Thư mục Codex từ xa",
+    "fieldClaudeHome": "Thư mục Claude Code từ xa",
+    "fieldAntigravityHome": "Thư mục Antigravity từ xa"
   }
 }

@@ -435,6 +435,9 @@
       "unauthorized": "The local account automation request could not be authenticated.",
       "invalidAccountId": "Pass an account ID from the selected platform or API service member list.",
       "accountNotFound": "The account was not found on the selected platform.",
+      "invalidTag": "Tags must be non-empty and at most 20 characters.",
+      "groupNotFound": "The requested Codex account group was not found.",
+      "groupNameAmbiguous": "More than one Codex account group has that name. Use the group ID instead.",
       "operationFailed": "Cockpit Tools could not complete the operation. See the app logs for details.",
       "appPathMissing": "Configure the client path in Cockpit Tools and retry the switch.",
       "appPathMissingAfterSwitch": "The account was switched. Configure the client path before launching it.",
@@ -522,6 +525,7 @@
       "directLargeRequestTimeout": "Sending this large request ({{size}}) to {{target}} timed out before receiving a response. Large conversation history or image payloads may have exceeded the upload or upstream timeout; compact the conversation or start a new one, then retry."
     },
     "codexUsage": {
+      "choiceCatalogMissing": "Add this model to the provider catalog and save it. A successful test only applies to the test route.",
       "averageRemaining": "Avg. left",
       "choiceNext": "Next requests",
       "choiceAuto": "Automatic",
@@ -2779,6 +2783,22 @@
   },
   "accounts": {
     "agyQuota": {
+      "methods": "Quota lookup",
+      "timeout": "Quota check timed out",
+      "official": "Official CLI (recommended)",
+      "officialHint": "Quota checks use the official agy CLI by default. Failed checks never switch methods automatically.",
+      "directRisk": "Direct token lookup (risk)",
+      "quotaDenied": "Quota access denied",
+      "subscriptionRequired": "Subscription required",
+      "identityMismatch": "CLI account mismatch",
+      "directWarning": "Section 6 of Google’s terms prohibits third-party apps from using Antigravity OAuth credentials directly outside the official runtime. Violations may suspend access to Antigravity.",
+      "selected": "Current method: {{method}}",
+      "enableDirect": "Enable direct lookup for this account",
+      "restoreCli": "Switch back to CLI",
+      "directScope": "For this account only, Cockpit will send its access token directly to Google for manual and automatic quota checks. You can switch back to the CLI at any time.",
+      "switchedFailed": "Method changed, but the quota check failed. Retry or switch back.",
+      "terms": "Google terms",
+      "faq": "Official FAQ",
       "userinfoConnectionClosed": "Connection to Google interrupted",
       "queryFailed": "agy query failed",
       "cliDiagnostic": "CLI runtime",
@@ -2801,7 +2821,7 @@
       "install": {
         "bannerMissingTitle": "Install agy CLI",
         "bannerOutdatedTitle": "agy v{{current}} is outdated (v{{minimum}}+ required)",
-        "bannerDesc": "Unified sign-in and renewal require agy v{{version}} or later.",
+        "bannerDesc": "Sign-in and renewal require agy v{{version}} or later.",
         "installAction": "Install agy",
         "upgradeAction": "Update agy",
         "configureAction": "Configure path",
@@ -2812,7 +2832,7 @@
         "statusReady": "Ready (v{{version}})",
         "statusOutdated": "Outdated (v{{version}})",
         "minimumVersionLabel": "Minimum version",
-        "versionRequirements": "Quota v{{quota}}+ · Unified sign-in v{{login}}+",
+        "versionRequirements": "Quota v{{quota}}+ · Sign-in v{{login}}+",
         "currentPathLabel": "Active path",
         "defaultPathLabel": "Default install path",
         "autoSectionTitle": "Install from official source",
@@ -2839,7 +2859,7 @@
           "generic": "Failed to install agy: {{error}}"
         }
       },
-      "unsupported": "Quota display is not supported for this Team / Enterprise account",
+      "unsupported": "Quota display is unavailable for this account.",
       "unsupportedShort": "Quota N/A"
     },
     "recycleBinDescription": "Deleted accounts are kept locally and can be restored or exported. Restoring an account does not automatically switch accounts or launch the client.",
@@ -3074,6 +3094,8 @@
       "success": "OAuth authorized",
       "failed": "OAuth authorization failed: {{error}}",
       "hint": "We recommend completing Google OAuth in your browser.",
+      "pendingHint": "Save the email and notes now. You can sign in later from the account card.",
+      "targetHint": "Sign in with the Google account shown above, then paste the authorization code.",
       "pendingEmailPlaceholder": "Enter the Google account email",
       "start": "Start OAuth authorization",
       "continue": "I've authorized, continue",
@@ -3084,13 +3106,18 @@
       "modeUnified": "Google sign-in",
       "openGoogle": "Sign in with Google",
       "authorizeNow": "Authorize now",
+      "method": "Sign-in method",
+      "unifiedRecommended": "Unified (recommended)",
+      "legacyCompatibility": "Legacy (compatibility mode)",
+      "tryLegacy": "Try legacy sign-in",
+      "legacyWarning": "Legacy sign-in saves the account before checking quota. Google may still require verification. This method may be incompatible or stop working.",
       "unifiedHint": "Sign in to Google in your browser and copy the code shown on the page.",
       "unifiedCallbackPlaceholder": "Paste the code from Google",
-      "unifiedCliRequired": "Official agy CLI (v1.5.28+) is required for unified OAuth. Install or configure agy first.",
+      "unifiedCliRequired": "Official agy CLI (v1.5.28+) is required for Google sign-in. Install or configure agy first.",
       "cliProbeTimeout": "agy version check timed out. Try again.",
       "cliProbeFailed": "Could not run agy to check its version. Check the CLI path and try again.",
       "cliProbeInvalidVersion": "Could not read the agy version. Check the output of agy --version.",
-      "unifiedCliOutdated": "The installed agy CLI is too old for unified OAuth. Please upgrade to v1.5.28+.",
+      "unifiedCliOutdated": "The installed agy CLI is too old for Google sign-in. Please upgrade to v1.5.28+.",
       "googleCallbackError": "Google authorization failed ({{error}}). Check the sign-in method and try again."
     },
     "token": {
@@ -3711,6 +3738,11 @@
       }
     },
     "quotaHistory": {
+      "projection": "Estimate with unchanged cycles, no further usage or renewals",
+      "pool": "Pool overview",
+      "reserve": "Weekly reserve",
+      "expiresFirst": "Expires before reset",
+      "poolHint": "24 h · 15 min samples · Accounts weighted equally. Gaps indicate incomplete data. Reset gains are estimates.",
       "storage": {
         "title": "History storage",
         "recordCount": "Records",
@@ -3807,7 +3839,7 @@
     },
     "launchErrors": {
       "guardianBudgetRepairFailed": "Codex could not verify the Guardian budget repair. Check the Guardian settings applied to this instance ({{path}}) and try again.",
-      "sessionRestoreFailed": "Session repair failed and backup restoration is incomplete. Launch stopped; inspect the logs and backups before retrying.",
+      "sessionRestoreFailed": "Session repair failed and backup restoration is incomplete. Inspect the logs and backups before retrying.",
       "bindingFailed": "Account binding could not be confirmed. Launch stopped; retry switching accounts.",
       "processScanFailed": "Could not inspect the old background processes. Launch stopped; retry.",
       "proxyEntryFailed": "The configured proxy entry could not start. No alternative route was used; retry.",
@@ -3940,6 +3972,7 @@
         "weekly": "Weekly"
       },
       "sessionResume": {
+        "quotaResume": "Resume when pool quota returns within 24h (keep desktop open)",
         "waitSeconds": "Maximum wait for each session to be ready (seconds)",
         "allRunning": "All sessions running before shutdown",
         "allRunningHint": "Desktop instances only. Wait for Codex to resume tasks, then send the prompt below once to each session still interrupted by this shutdown.",
@@ -5133,7 +5166,7 @@
         "modelCustom": "Custom model…",
         "modelLabel": "Test model",
         "modelCustomPlaceholder": "Model ID, e.g. gpt-6.1-sol",
-        "modelHint": "Optional shared model. Leave empty to auto-pick from each provider’s catalog."
+        "modelHint": "Optional shared model. Leave empty to auto-pick from each provider’s catalog. Testing does not update the saved model catalog used by the account pool."
       },
       "enableAndStart": "Start",
       "instance": {
@@ -5806,6 +5839,7 @@
         "confirm": "Import Selected Sessions"
       },
       "repairModal": {
+        "restorePins": "Restore pins from backup",
         "historyDuplicateOrdinals": "The following histories have duplicate sequence numbers. History index repair skips them and Full repair cannot proceed. Select “Repair chat index” for other sessions.\n{{details}}",
         "projectsDeferredAction": "Exit the instance and select Local projects in the session repair dialog to continue.",
         "projectsStopHint": "Exit the selected instances before recovery. You can preview changes now.",
@@ -10258,6 +10292,17 @@
       "executeInTerminal": "Run in terminal",
       "startSuccess": "Claude launched"
     },
+    "subscription": {
+      "label": "Subscription",
+      "active": "Active",
+      "ending": "Ends {{date}}",
+      "ended": "Ended",
+      "paused": "Paused",
+      "paymentFailed": "Payment failed",
+      "renews": "Renews {{date}}",
+      "until": "Until {{date}}",
+      "accessUntil": "Access until {{date}}"
+    },
     "quota": {
       "title": "Quota",
       "fiveHour": "Current session",
@@ -10266,6 +10311,8 @@
       "extra": "Extra usage",
       "empty": "No quota",
       "unsupported": "Not refreshable",
+      "sessionInvalid": "Login expired",
+      "sessionInvalidHint": "This login is no longer valid, so the quota shown is out of date. Sign in again. If you cannot, the account may have been disabled.",
       "updatedAt": "Updated: {{time}}",
       "resetAt": "{{label}} resets: {{time}}",
       "refreshSuccess": "Quota refreshed",
@@ -10909,6 +10956,8 @@
       "allAccounts": "All Accounts"
     },
     "dataDir": {
+      "keepDeleted": "Keep deleted usage",
+      "clearDeleted": "Stop retaining usage and remove cached totals for deleted chats?",
       "label": "Data Dir:",
       "customBadge": "Custom",
       "choose": "Change Folder",
@@ -11503,5 +11552,66 @@
     "currentHint": "This account is active. No need to switch again.",
     "hidden": "Account not visible. Check search, filters and groups or refresh the list.",
     "disabled": "Check the button hint and account status to see why this action is unavailable."
+  },
+  "remoteEnv": {
+    "localLabel": "Local Environment",
+    "localShort": "Local",
+    "localSub": "Manage local desktop & CLI accounts",
+    "currentRemotePrefix": "Remote SSH",
+    "switchTooltip": "Switch environment (Local / Remote SSH servers)",
+    "environmentMenuTitle": "Switch Environment",
+    "manageServers": "Manage SSH Servers...",
+    "manageShort": "Manage Hosts",
+    "returnToLocal": "Return to Local",
+    "bannerTitle": "Remote SSH Environment",
+    "unmanagedDetected": "Unmanaged remote account detected: {{label}}",
+    "remoteActiveLabel": "Remote active account: {{label}}",
+    "filterAll": "All Accounts",
+    "filterBound": "Bound to This Host",
+    "importing": "Importing...",
+    "importRemoteAccount": "Import to Shared Pool",
+    "importedSuccess": "Imported remote account: {{label}}",
+    "probing": "Probing...",
+    "probeNow": "Probe Remote",
+    "usedByLocal": "Currently active on Local",
+    "usedByRemote": "Currently active on SSH host {{name}}",
+    "unbindHostTooltip": "Unbind from this SSH host",
+    "bindHostTooltip": "Bind to this SSH host for quick filtering",
+    "boundBadge": "Bound",
+    "bindAction": "Bind Host",
+    "switchSuccess": "Switched remote {{env}} to {{label}}",
+    "switchRemoteAction": "Switch account on remote SSH host",
+    "modalTitle": "Remote SSH Servers",
+    "modalSubtitle": "Manage isolated remote SSH environments for independent Codex, Claude Code, and Antigravity account switching without affecting local state.",
+    "savedServers": "Configured SSH Servers",
+    "newServer": "New",
+    "emptyList": "No SSH servers configured yet. Fill in the form or import from ~/.ssh/config.",
+    "currentlyActive": "Active",
+    "enterEnv": "Enter",
+    "testing": "Testing...",
+    "testConn": "Test",
+    "connectionOk": "Connected",
+    "saved": "SSH server saved",
+    "deleted": "SSH server deleted",
+    "noSshConfigHosts": "No concrete Host entries found in ~/.ssh/config",
+    "editServer": "Edit SSH Server",
+    "addServer": "Add SSH Server",
+    "scanSshConfig": "Scan ~/.ssh/config",
+    "fieldName": "Display Name",
+    "fieldMode": "Connection Mode",
+    "modeSshConfig": "Use ~/.ssh/config Host (Recommended, supports ProxyJump)",
+    "modeDirect": "Direct (Host / Port / User + Agent or Private Key)",
+    "fieldHostAlias": "SSH Config Host Alias",
+    "fieldConfigFile": "Custom SSH Config Path (Optional)",
+    "fieldHost": "Host",
+    "fieldPort": "Port",
+    "fieldUsername": "Username",
+    "fieldAuth": "Authentication",
+    "authAgent": "SSH Agent / Default Keys",
+    "authPrivateKey": "Private Key File",
+    "fieldKeyPath": "Private Key Path",
+    "fieldCodexHome": "Remote Codex Directory",
+    "fieldClaudeHome": "Remote Claude Code Directory",
+    "fieldAntigravityHome": "Remote Antigravity Directory"
   }
 }

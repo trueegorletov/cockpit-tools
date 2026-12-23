@@ -1,9 +1,11 @@
-import { AntigravityRecoveryCancelled, withAntigravityRecovery } from '../services/antigravityRecovery';
+import { brieflyShowQuotaMessage, classifyQuotaFailure, quotaRefreshFeedback } from '../utils/antigravityQuotaIssue';
+import { AntigravityRecoveryCancelled, withQuotaRecovery } from '../services/antigravityRecovery';
 import { refreshAccountBatch, refreshCodexCardAccounts } from '../utils/accountRefreshBatch';
 import { AntigravityLaunchDialog } from '../components/AntigravityLaunchDialog';
 import { AntigravityQuotaForecast } from '../components/antigravity/AntigravityQuotaForecast';
 import * as antigravityLaunchService from '../services/accountService';
 import {
+  getRecommendedClaudeAccount,
   canSwitchCodexFromCard,
   getRecommendedCodexAccount,
   getRecommendedCodebuddyAccount,
@@ -704,7 +706,7 @@ export function DashboardPage({
   const [switching, setSwitching] = React.useState<Set<string>>(new Set());
   const [dashboardActionMessage, setDashboardActionMessage] = React.useState<{
     text: string;
-    tone: 'error';
+    tone?: 'error';
   } | null>(null);
   const [codexApiUsageMap, setCodexApiUsageMap] =
     React.useState<Record<string, CodexApiKeyUsageState>>(() => readCodexApiKeyUsageCache());
@@ -753,9 +755,13 @@ export function DashboardPage({
     if (refreshing.has(accountId)) return;
     setRefreshing(prev => new Set(prev).add(accountId));
     try {
-      await withAntigravityRecovery(accountId, () => useAccountStore.getState().refreshQuota(accountId, antigravityRuntimeTarget));
+      await withQuotaRecovery(accountId, () => useAccountStore.getState().refreshQuota(accountId, antigravityRuntimeTarget));
     } catch (error) {
       if (error instanceof AntigravityRecoveryCancelled) return;
+      const issue = classifyQuotaFailure(error);
+      const current = useAccountStore.getState().accounts.find(a => a.id === accountId);
+      brieflyShowQuotaMessage(setDashboardActionMessage,
+        t(issue.kind === 'temporary' ? quotaRefreshFeedback(current) : issue.key));
       console.error('Refresh failed:', error);
     } finally {
       setRefreshing(prev => {
@@ -977,7 +983,10 @@ export function DashboardPage({
     setCardRefreshing((prev) => ({ ...prev, [key]: true }));
     try {
       const result = await refresh([...new Set(targets)]);
-      if (result.failed) {
+      if (result.failed && key === 'ag') {
+        brieflyShowQuotaMessage(setDashboardActionMessage,
+          t(result.succeeded ? 'common.codexUsage.refreshPartial' : 'common.codexUsage.accountRefreshFailed'));
+      } else if (result.failed) {
         setDashboardActionMessage({
           text: result.succeeded
             ? t('common.codexUsage.refreshPartial')
@@ -995,7 +1004,7 @@ export function DashboardPage({
     return refreshCardTargets('ag', idsToRefresh, (ids) =>
       refreshAccountBatch(ids, async (id) => {
         try {
-          await withAntigravityRecovery(id, () => useAccountStore.getState().refreshQuota(id, antigravityRuntimeTarget));
+          await withQuotaRecovery(id, () => useAccountStore.getState().refreshQuota(id, antigravityRuntimeTarget));
         } catch (error) {
           if (error instanceof AntigravityRecoveryCancelled) return 'skipped';
           throw error;
@@ -1535,33 +1544,10 @@ export function DashboardPage({
     });
   });
 
-  const claudeRecommended = useMemo(() => {
-    if (claudeAccounts.length <= 1) return null;
-    const currentId = claudeCurrent?.id;
-    const others = claudeAccounts.filter((account) => account.id !== currentId);
-    if (others.length === 0) return null;
-
-    const getScore = (account: ClaudeAccount) => {
-      const usedValues = [
-        account.quota?.five_hour_percentage,
-        account.quota?.seven_day_percentage,
-      ].filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
-      const remaining = usedValues.length > 0 ? 100 - Math.max(...usedValues) : -1;
-      return {
-        remaining,
-        freshness: account.last_used || account.created_at || 0,
-      };
-    };
-
-    return others.reduce((best, candidate) => {
-      const bestScore = getScore(best);
-      const candidateScore = getScore(candidate);
-      if (candidateScore.remaining !== bestScore.remaining) {
-        return candidateScore.remaining > bestScore.remaining ? candidate : best;
-      }
-      return candidateScore.freshness > bestScore.freshness ? candidate : best;
-    });
-  }, [claudeAccounts, claudeCurrent?.id]);
+  const claudeRecommended = useMemo(
+    () => getRecommendedClaudeAccount(claudeAccounts, claudeCurrent?.id),
+    [claudeAccounts, claudeCurrent?.id],
+  );
 
   // This card presents subscription quotas. Provider keys use a separate balance query.
   const claudeCardRefreshIds = [claudeCurrent, claudeRecommended].flatMap((account) =>
@@ -3585,7 +3571,7 @@ export function DashboardPage({
       </div>
 
       {dashboardActionMessage && (
-        <div className={`action-message ${dashboardActionMessage.tone}`} role="alert">
+        <div className={`action-message ${dashboardActionMessage.tone ?? ''}`} role={dashboardActionMessage.tone ? 'alert' : 'status'}>
           <span className="action-message-text">{dashboardActionMessage.text}</span>
           <button
             type="button"

@@ -435,6 +435,9 @@
       "unauthorized": "Impossibile autenticare la richiesta locale di automazione degli account.",
       "invalidAccountId": "Indica un ID account dalla piattaforma selezionata o dall’elenco dei membri del servizio API.",
       "accountNotFound": "Account non trovato sulla piattaforma selezionata.",
+      "invalidTag": "I tag non possono essere vuoti e non possono superare 20 caratteri.",
+      "groupNotFound": "Il gruppo di account Codex richiesto non è stato trovato.",
+      "groupNameAmbiguous": "Più di un gruppo di account Codex ha quel nome. Usa invece l’ID del gruppo.",
       "operationFailed": "Cockpit Tools non ha completato l’operazione. Controlla i registri dell’applicazione.",
       "appPathMissing": "Imposta il percorso del client in Cockpit Tools e riprova a cambiare account.",
       "appPathMissingAfterSwitch": "L’account è stato cambiato. Imposta il percorso del client prima di avviarlo.",
@@ -522,6 +525,7 @@
       "directLargeRequestTimeout": "L'invio di questa richiesta voluminosa ({{size}}) a {{target}} è andato in timeout prima della risposta. Cronologia o immagini troppo grandi potrebbero aver superato il timeout di invio o dell'upstream; compatta la conversazione o avviane una nuova e riprova."
     },
     "codexUsage": {
+      "choiceCatalogMissing": "Aggiungi il modello al catalogo e salva. Il test usa un percorso temporaneo.",
       "averageRemaining": "Residuo medio",
       "choiceNext": "Prossime richieste",
       "choiceAuto": "Automatico",
@@ -2527,6 +2531,22 @@
   },
   "accounts": {
     "agyQuota": {
+      "methods": "Verifica della quota",
+      "timeout": "Tempo di verifica scaduto",
+      "official": "CLI ufficiale (consigliata)",
+      "officialHint": "Per impostazione predefinita si usa la CLI ufficiale agy. Il metodo non cambia automaticamente in caso di errore.",
+      "directRisk": "Verifica diretta con token (rischio)",
+      "quotaDenied": "Accesso alla quota negato",
+      "subscriptionRequired": "Abbonamento richiesto",
+      "identityMismatch": "Account CLI diverso",
+      "directWarning": "La sezione 6 dei termini di Google vieta alle app di terze parti di usare direttamente le credenziali OAuth di Antigravity al di fuori dell’ambiente ufficiale. Le violazioni possono causare la sospensione dell’accesso ad Antigravity.",
+      "selected": "Metodo attuale: {{method}}",
+      "enableDirect": "Attiva verifica diretta per questo account",
+      "restoreCli": "Torna alla CLI",
+      "directScope": "Solo per questo account, Cockpit invierà il token di accesso direttamente a Google per le verifiche manuali e automatiche della quota. Puoi tornare alla CLI in qualsiasi momento.",
+      "switchedFailed": "Metodo cambiato, ma la verifica non è riuscita. Riprova o torna al metodo precedente.",
+      "terms": "Termini di Google",
+      "faq": "FAQ ufficiali",
       "userinfoConnectionClosed": "Connessione a Google interrotta",
       "queryFailed": "Consultazione agy non riuscita",
       "cliDiagnostic": "Ambiente CLI",
@@ -2549,7 +2569,7 @@
       "install": {
         "bannerMissingTitle": "Installa agy CLI",
         "bannerOutdatedTitle": "agy v{{current}} è obsoleto (richiesto v{{minimum}}+)",
-        "bannerDesc": "L’accesso unificato e il rinnovo richiedono agy v{{version}} o successiva.",
+        "bannerDesc": "L’accesso e il rinnovo richiedono agy v{{version}} o successiva.",
         "installAction": "Installa agy",
         "upgradeAction": "Aggiorna agy",
         "configureAction": "Configura percorso",
@@ -2560,7 +2580,7 @@
         "statusReady": "Pronto (v{{version}})",
         "statusOutdated": "Obsoleto (v{{version}})",
         "minimumVersionLabel": "Versione minima",
-        "versionRequirements": "Quota v{{quota}}+ · Accesso unificato v{{login}}+",
+        "versionRequirements": "Quota v{{quota}}+ · Accesso v{{login}}+",
         "currentPathLabel": "Percorso attivo",
         "defaultPathLabel": "Percorso predefinito",
         "autoSectionTitle": "Installa dalla fonte ufficiale",
@@ -2587,7 +2607,7 @@
           "generic": "Installazione di agy non riuscita: {{error}}"
         }
       },
-      "unsupported": "La visualizzazione della quota non è supportata per questo account Team / Enterprise",
+      "unsupported": "Al momento non è possibile mostrare la quota di questo account.",
       "unsupportedShort": "Quota n/d"
     },
     "recycleBinDescription": "Gli account eliminati sono conservati in locale e possono essere ripristinati o esportati. Il ripristino non cambia automaticamente l’account attivo né avvia il client.",
@@ -2786,6 +2806,8 @@
       "success": "OAuth autorizzato",
       "failed": "Autorizzazione OAuth non riuscita: {{error}}",
       "hint": "Consigliamo di completare Google OAuth nel browser.",
+      "pendingHint": "Salva l’indirizzo email e le note. Potrai accedere in seguito dalla scheda dell’account.",
+      "targetHint": "Accedi con l’account Google indicato sopra e incolla il codice di autorizzazione.",
       "pendingEmailPlaceholder": "Inserisci l’email dell’account Google",
       "start": "Avvia autorizzazione OAuth",
       "continue": "Ho autorizzato, continua",
@@ -2796,13 +2818,18 @@
       "modeUnified": "Accesso Google",
       "openGoogle": "Accedi con Google",
       "authorizeNow": "Autorizza ora",
+      "method": "Metodo di accesso",
+      "unifiedRecommended": "Unificato (consigliato)",
+      "legacyCompatibility": "Precedente (compatibilità)",
+      "tryLegacy": "Prova il metodo precedente",
+      "legacyWarning": "Il metodo precedente salva l’account prima di controllare la quota. Google può ancora richiedere la verifica. Il metodo potrebbe essere incompatibile o smettere di funzionare.",
       "unifiedHint": "Accedi a Google nel browser e copia il codice visualizzato.",
       "unifiedCallbackPlaceholder": "Incolla il codice di Google",
-      "unifiedCliRequired": "OAuth unificato / Team richiede la CLI ufficiale agy (v1.5.28+). Installala o configurala prima.",
+      "unifiedCliRequired": "OAuth richiede la CLI ufficiale agy (v1.5.28+). Installala o configurala prima.",
       "cliProbeTimeout": "Tempo scaduto durante il controllo della versione di agy. Riprova.",
       "cliProbeFailed": "Impossibile eseguire agy per controllare la versione. Verifica il percorso della CLI e riprova.",
       "cliProbeInvalidVersion": "Versione di agy non riconosciuta. Controlla il risultato di agy --version.",
-      "unifiedCliOutdated": "La CLI agy installata è troppo vecchia per OAuth unificato / Team. Aggiorna alla v1.5.28+.",
+      "unifiedCliOutdated": "La CLI agy installata è troppo vecchia per OAuth. Aggiorna alla v1.5.28+.",
       "googleCallbackError": "Google ha restituito un errore OAuth ({{error}}). Per account Workspace / Team / Enterprise, passa alla modalità \"Unificata (agy)\" e riprova."
     },
     "token": {
@@ -3459,6 +3486,11 @@
       }
     },
     "quotaHistory": {
+      "projection": "Stima a ciclo costante senza altri consumi o rinnovi",
+      "pool": "Riepilogo gruppo",
+      "reserve": "Riserva settimanale",
+      "expiresFirst": "Scade prima del ripristino",
+      "poolHint": "24 ore ogni 15 min. Account con peso uguale. Spazi vuoti per dati mancanti. Incrementi stimati.",
       "storage": {
         "title": "Archivio della cronologia",
         "recordCount": "Record salvati",
@@ -3555,7 +3587,7 @@
     },
     "launchErrors": {
       "guardianBudgetRepairFailed": "Codex non ha potuto verificare la correzione del budget di Guardian. Controlla le impostazioni di Guardian per questa istanza ({{path}}) e riprova.",
-      "sessionRestoreFailed": "Riparazione delle sessioni non riuscita e ripristino incompleto. Avvio interrotto; controlla registri e backup prima di riprovare.",
+      "sessionRestoreFailed": "Riparazione delle sessioni non riuscita e ripristino incompleto. Controlla registri e backup prima di riprovare.",
       "bindingFailed": "Impossibile confermare l’account associato. Avvio interrotto; riprova a cambiare account.",
       "processScanFailed": "Impossibile verificare i processi precedenti in background. Avvio interrotto; riprova.",
       "proxyEntryFailed": "Impossibile avviare il proxy configurato. Nessun percorso alternativo utilizzato; riprova.",
@@ -3688,6 +3720,7 @@
         "weekly": "Settimanale"
       },
       "sessionResume": {
+        "quotaResume": "Riprendi al ritorno della quota entro 24 ore (lascia aperta l’app)",
         "waitSeconds": "Attesa massima per la disponibilità di ogni sessione (secondi)",
         "allRunning": "Tutte le sessioni in corso prima dell’arresto",
         "allRunningHint": "Solo per istanze desktop. Dopo aver atteso la ripresa automatica di Codex, il prompt qui sotto viene inviato una volta a ogni sessione ancora interrotta da questo arresto.",
@@ -4828,6 +4861,7 @@
         "confirm": "Copia sessioni"
       },
       "repairModal": {
+        "restorePins": "Ripristina elementi fissati dal backup",
         "historyDuplicateOrdinals": "Le seguenti cronologie contengono numeri di sequenza duplicati. La riparazione dell’indice le salta e quella completa non può proseguire. Seleziona «Ripara indice chat» per le altre sessioni.\n{{details}}",
         "projectsDeferredAction": "Chiudi l’istanza e seleziona Progetti locali nella finestra di riparazione delle sessioni.",
         "projectsStopHint": "Chiudi le istanze selezionate prima del ripristino. Puoi già vedere l’anteprima.",
@@ -5504,7 +5538,7 @@
         "modelCustom": "Modello personalizzato…",
         "modelLabel": "Modello di test",
         "modelCustomPlaceholder": "ID modello, es. gpt-6.1-sol",
-        "modelHint": "Opzionale: modello comune. Vuoto = auto dal catalogo."
+        "modelHint": "Opzionale: modello comune. Vuoto = auto dal catalogo. Il test non modifica il catalogo salvato usato dal gruppo di account."
       },
       "enableAndStart": "Avvia",
       "instance": {
@@ -9943,6 +9977,17 @@
       "executeInTerminal": "Esegui nel terminale",
       "startSuccess": "Claude avviato"
     },
+    "subscription": {
+      "label": "Abbonamento",
+      "active": "Attivo",
+      "ending": "Termina il {{date}}",
+      "ended": "Terminato",
+      "paused": "In pausa",
+      "paymentFailed": "Pagamento non riuscito",
+      "renews": "Si rinnova il {{date}}",
+      "until": "Fino al {{date}}",
+      "accessUntil": "Accesso fino al {{date}}"
+    },
     "quota": {
       "title": "Limite",
       "fiveHour": "Sessione attuale",
@@ -9951,6 +9996,8 @@
       "extra": "Uso extra",
       "empty": "Nessuna quota",
       "unsupported": "Non aggiornabile",
+      "sessionInvalid": "Accesso non valido",
+      "sessionInvalidHint": "Questo accesso non è più valido, quindi la quota mostrata non è aggiornata. Accedi di nuovo. Se non riesci, l’account potrebbe essere stato disattivato.",
       "updatedAt": "Aggiornato: {{time}}",
       "resetAt": "{{label}} reset: {{time}}",
       "refreshSuccess": "Quota aggiornata",
@@ -10603,6 +10650,8 @@
       "allAccounts": "Tutti gli account"
     },
     "dataDir": {
+      "keepDeleted": "Conserva consumi",
+      "clearDeleted": "Interrompere il salvataggio ed eliminare i consumi delle chat cancellate?",
       "label": "Cartella dati:",
       "customBadge": "Personalizzata",
       "choose": "Cambia cartella",
@@ -11503,5 +11552,66 @@
     "currentHint": "Questo account è già attivo. Non occorre cambiarlo.",
     "hidden": "Account non visibile. Controlla ricerca, filtri e gruppi o aggiorna l’elenco.",
     "disabled": "Verifica il suggerimento del pulsante e lo stato dell’account."
+  },
+  "remoteEnv": {
+    "localLabel": "Ambiente locale",
+    "localShort": "Locale",
+    "localSub": "Gestisci account locali desktop e CLI",
+    "currentRemotePrefix": "SSH remoto (IT)",
+    "switchTooltip": "Cambia ambiente (Locale / Server SSH remoti)",
+    "environmentMenuTitle": "Cambia ambiente",
+    "manageServers": "Gestisci server SSH...",
+    "manageShort": "Gestisci host",
+    "returnToLocal": "Torna a locale",
+    "bannerTitle": "Ambiente SSH remoto",
+    "unmanagedDetected": "Account remoto non gestito rilevato: {{label}}",
+    "remoteActiveLabel": "Account remoto attivo: {{label}}",
+    "filterAll": "Tutti gli account",
+    "filterBound": "Associati a questo host",
+    "importing": "Importazione...",
+    "importRemoteAccount": "Importa nel pool condiviso",
+    "importedSuccess": "Account remoto importato: {{label}}",
+    "probing": "Verifica...",
+    "probeNow": "Verifica remoto",
+    "usedByLocal": "Attualmente attivo in locale",
+    "usedByRemote": "Attualmente attivo sull’host SSH {{name}}",
+    "unbindHostTooltip": "Rimuovi associazione da questo host SSH",
+    "bindHostTooltip": "Associa a questo host SSH per filtrare",
+    "boundBadge": "Associato",
+    "bindAction": "Associa host",
+    "switchSuccess": "Remoto {{env}} passato a {{label}}",
+    "switchRemoteAction": "Cambia account sull’host SSH remoto",
+    "modalTitle": "Server SSH remoti",
+    "modalSubtitle": "Gestisci ambienti SSH isolati per cambiare Codex, Claude Code e Antigravity senza modificare lo stato locale.",
+    "savedServers": "Server SSH configurati",
+    "newServer": "Nuovo",
+    "emptyList": "Nessun server SSH configurato. Compila il modulo o importa da ~/.ssh/config.",
+    "currentlyActive": "Attivo",
+    "enterEnv": "Accedi",
+    "testing": "Test in corso...",
+    "testConn": "Verifica",
+    "connectionOk": "Connesso",
+    "saved": "Server SSH salvato",
+    "deleted": "Server SSH eliminato",
+    "noSshConfigHosts": "Nessuna voce Host trovata in ~/.ssh/config",
+    "editServer": "Modifica server SSH",
+    "addServer": "Aggiungi server SSH",
+    "scanSshConfig": "Scansiona ~/.ssh/config",
+    "fieldName": "Nome visualizzato",
+    "fieldMode": "Modalità di connessione",
+    "modeSshConfig": "Usa Host da ~/.ssh/config (consigliato, ProxyJump)",
+    "modeDirect": "Diretta (Host / Porta / Utente + Agente o chiave privata)",
+    "fieldHostAlias": "Alias Host SSH Config",
+    "fieldConfigFile": "Percorso SSH Config personalizzato (opzionale)",
+    "fieldHost": "Indirizzo host",
+    "fieldPort": "Porta TCP",
+    "fieldUsername": "Nome utente",
+    "fieldAuth": "Autenticazione",
+    "authAgent": "Agente SSH / Chiavi predefinite",
+    "authPrivateKey": "File chiave privata",
+    "fieldKeyPath": "Percorso chiave privata",
+    "fieldCodexHome": "Directory remota Codex",
+    "fieldClaudeHome": "Directory remota Claude Code",
+    "fieldAntigravityHome": "Directory remota Antigravity"
   }
 }

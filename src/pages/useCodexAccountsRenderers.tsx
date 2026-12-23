@@ -22,7 +22,14 @@ import { RefreshCw, Upload, Trash2, X, Power, Database, Copy, Check, Play, Rotat
 import { AccountLastUsed } from '../components/AccountLastUsed';
 import { isCodexApiKeyAccount, isCodexAgentIdentityAccount, isCodexChatCompletionsApiKeyAccount, isCodexNewApiAccount } from "../types/codex";
 import { isVerboseCodexQuotaErrorMessage, summarizeCodexQuotaErrorMessage } from "../utils/codexQuotaError";
-import { getCodexAccountRefreshFeedback, type CodexAccountRefreshMessage } from "../utils/codexQuotaRefreshFeedback";
+import {
+  captureCodexAccountRefreshBaseline,
+  getCodexAccountRefreshFeedback,
+  pruneStaleCodexRefreshStates,
+  type CodexAccountRefreshMessage,
+  type CodexAccountRefreshState,
+} from "../utils/codexQuotaRefreshFeedback";
+import { useCodexAccountStore } from "../stores/useCodexAccountStore";
 import { CodexQuotaMiniRows } from "../components/codex/CodexQuotaMiniRows";
 import { CodexAccountProxyButton } from "../components/codex/CodexAccountProxyButton";
 import { CodexServiceEmptyMembers } from "../components/codex/CodexServiceEmptyMembers";
@@ -32,6 +39,8 @@ import { CodexSpeedControl } from "../components/codex/CodexSpeedControl";
 import { CodexAccountProxyCard } from "../components/codex/CodexAccountProxyCard";
 import { canUseCodexAccountProxy } from "../utils/codexAccountProxy";
 import { resolveCodexAccountCardSkin } from "../utils/codexAccountCardSkin";
+import { useRemotePlatformContext } from "../hooks/useRemotePlatformContext";
+import { RemoteEnvironmentUsageBadges } from "../components/remote-environment/RemoteEnvironmentUsageBadges";
 import "../styles/pages/codex-account-card-skins.css";
 import { CodexTeamQuotaHistory } from "../components/codex/CodexTeamQuotaHistory";
 import { isCodexAccountReauthRequired, isCodexApiUsableReauthNotice, isCodexRefreshTokenNoticeOnly, isCodexRefreshTokenReusedAccount, isCodexServerRevokedReauth } from "../utils/codexSwitchAuthFailure";
@@ -338,12 +347,16 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
     toggleAccountApiKeyVisible,
     visibleApiKeyAccountIds,
   } = context;
+  const localCodexCurrentAccountId = useCodexAccountStore((s) => s.currentAccount?.id ?? null);
+  const remoteCodexCtx = useRemotePlatformContext("codex", localCodexCurrentAccountId);
   usePlatformAccountData(accounts);
   const [accountRefreshStates, setAccountRefreshStates] = useState(
-    () => new Map<string, "pending" | CodexAccountRefreshMessage>(),
+    () => new Map<string, CodexAccountRefreshState>(),
   );
   const accountRefreshInFlight = useRef(new Set<string>());
   const accountRefreshTimers = useRef(new Map<string, number>());
+  const apiKeyUsageMapRef = useRef(apiKeyUsageMap);
+  apiKeyUsageMapRef.current = apiKeyUsageMap;
   useEffect(() => {
     const timers = accountRefreshTimers.current;
     const inFlight = accountRefreshInFlight.current;
@@ -353,6 +366,22 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
       inFlight.clear();
     };
   }, []);
+
+  useEffect(() => {
+    setAccountRefreshStates((previous) => {
+      const next = pruneStaleCodexRefreshStates(previous, accounts, apiKeyUsageMap);
+      if (next === previous) return previous;
+      const timers = accountRefreshTimers.current;
+      for (const accountId of previous.keys()) {
+        if (!next.has(accountId)) {
+          const timer = timers.get(accountId);
+          if (timer !== undefined) window.clearTimeout(timer);
+          timers.delete(accountId);
+        }
+      }
+      return next;
+    });
+  }, [accounts, apiKeyUsageMap]);
 
   const handleOverviewAccountRefresh = async (
     account: (typeof accounts)[number],
@@ -372,17 +401,29 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
       return { ok: true };
     }, t);
     if (!accountRefreshInFlight.current.delete(accountId)) return;
+    const latestAccount =
+      useCodexAccountStore.getState().accounts.find((item) => item.id === accountId) ?? account;
+    const feedback: CodexAccountRefreshMessage | null =
+      message?.tone === "error"
+        ? {
+            ...message,
+            baseline: captureCodexAccountRefreshBaseline(
+              latestAccount,
+              apiKeyUsageMapRef.current[accountId],
+            ),
+          }
+        : message;
     setAccountRefreshStates((previous) => {
       const next = new Map(previous);
-      if (message) next.set(accountId, message);
+      if (feedback) next.set(accountId, feedback);
       else next.delete(accountId);
       return next;
     });
-    if (message?.tone === "success") {
+    if (feedback?.tone === "success") {
       timers.set(accountId, window.setTimeout(() => {
         timers.delete(accountId);
         setAccountRefreshStates((previous) => {
-          if (previous.get(accountId) !== message) return previous;
+          if (previous.get(accountId) !== feedback) return previous;
           const next = new Map(previous);
           next.delete(accountId);
           return next;
@@ -822,6 +863,12 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 {displayPlanLabel}
               </span>
             </div>
+            <RemoteEnvironmentUsageBadges
+              badges={remoteCodexCtx.getUsageBadges(account.id)}
+              isRemoteMode={remoteCodexCtx.isRemote}
+              isBound={remoteCodexCtx.isAccountBoundToActiveEnv(account.id)}
+              onToggleBind={() => void remoteCodexCtx.toggleAccountBinding(account.id)}
+            />
             {(meta.accountContextText ||
               isInLocalAccess ||
               canAddToLocalAccess ||

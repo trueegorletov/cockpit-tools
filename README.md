@@ -118,6 +118,8 @@
 
 **Windows 插件授权**　部分插件通过浏览器回到 `codex://`，Windows 可能启动默认实例。若发起连接的实例仍显示未连接，且默认实例日志出现 `pending_state_missing`，请在默认实例使用目标账号发起并完成连接。需要在独立实例访问 GitHub 时，可在该实例单独配置 GitHub MCP Server（STDIO）并完成其自身授权。这不会连接桌面版 GitHub 插件。请勿复制或转发授权回调链接。
 
+**退出 Cockpit 后 Codex 断网**　使用官方账号直登时，在账号代理中选择「使用客户端原设置」，然后重启对应的 Codex 实例。网络允许直接访问时也可选择「强制直连」。如果实例绑定的是本地 API 服务，实际请求仍需经过 Cockpit，请保持服务运行。
+
 Codex 同样支持多账号多实例并行运行。比如同时打开两个 Codex，分别绑定不同账号，分别处理不同项目，互不影响。
 
 - **独立账号**：每个实例绑定不同账号并独立运行
@@ -511,10 +513,18 @@ cockpit-cli api-service members --json
 cockpit-cli api-service add "Codex账号ID" --json
 cockpit-cli api-service remove "服务成员账号ID" --json
 cockpit-cli pelican start "Codex账号ID1" "Codex账号ID2" --prompt "统一测试题" --model "gpt-6.3-astra" --effort low --json
+cockpit-cli pelican providers --json
+cockpit-cli pelican start "Codex账号ID" --mode fingerprint --model "gpt-6.3-astra" --fingerprint-tokenizer --json
+cockpit-cli pelican start --mode fingerprint --provider-target "供应商ID:API密钥ID:模型ID" --fingerprint-image --json
 cockpit-cli pelican active --json
 cockpit-cli pelican get "批次ID" --json
 cockpit-cli pelican history --json
 cockpit-cli pelican cancel "批次ID" --json
+cockpit-cli account tags "Codex账号ID" --add "正常" --remove "降智" --json
+cockpit-cli account groups --json
+cockpit-cli account group add "正常" "Codex账号ID" --json
+cockpit-cli account group remove "正常" "Codex账号ID" --json
+cockpit-cli account group move --from "降智" --to "正常" "Codex账号ID" --json
 ```
 
 - `account platforms` 列出可用目标 ID。`account list` 返回账号 ID、显示信息、原始套餐和标签。额度与切号使用所选目标的精确账号 ID。
@@ -525,7 +535,8 @@ cockpit-cli pelican cancel "批次ID" --json
 - 两种查询的 `rateLimit` 来自 Cockpit 已有的模型探测结果和关联的本地 WorkBuddy 日志。每条记录包括模型（已知时）、预计恢复时间 `resetAtMs` 和确认恢复时间 `recoveredAtMs`。`reset_elapsed` 表示已到预计恢复时间，仍待确认。`not_observed` 表示没有近期记录，`unavailable` 表示暂时无法读取。查询不会发起模型探测。
 - `account switch codebuddy_cn_cli` 需要本机已安装 CodeBuddy Code CLI，且运行支持该目标的新版 Cockpit 桌面端。命令使用列表中的账号 ID，在 Cockpit 配置的终端里启动国内站 CLI。账号选择只对这次启动生效。返回 `cli_launch_dispatched` 表示启动命令已交给终端。
 - `api-service members` 列出全局 API 服务成员，包含成员账号 ID、来源账号 ID、接入方式和暂停状态。`add` 通过现有本地接入规则加入已保存的 Codex 账号，返回新增 ID 和跳过原因。`remove` 使用成员列表中的 `accountId`，返回实际移出的成员 ID，保留原账号。
-- `pelican start <账号 ID>... --prompt <题面> --model <模型> --effort <推理档位> [--concurrency N] --json` 在桌面端发起一轮 Codex 账号测智并立即返回批次 ID；测试会消耗所选账号额度。`pelican active`、`pelican get <批次 ID>`、`pelican history` 查看进度与结果，`pelican cancel <批次 ID>` 停止测试。该接口需要支持 `pelican_tests_v1` 的桌面端。
+- `pelican start <账号 ID>... --prompt <题面> --model <模型> --effort <推理档位> [--concurrency N] --json` 在桌面端发起一轮 Codex 账号测智并立即返回批次 ID；测试会消耗所选账号额度。`--mode fingerprint` 可改为模型指纹检测：支持 `--fingerprint-image` 图片题面、`--fingerprint-tokenizer` 差分分词器探测，以及通过可重复的 `--provider-target "供应商ID:API密钥ID:模型ID"` 选择已保存的模型供应商目标（可只测供应商，此时不需要账号 ID，`--model` 可省略）。指纹测试不发送 `--prompt`，`--effort` 可省略。`pelican providers --json` 列出可用于指纹测试的供应商、API 密钥和模型清单，不会返回密钥内容。`pelican active`、`pelican get <批次 ID>`、`pelican history` 查看进度与结果，`pelican cancel <批次 ID>` 停止测试。测智需要支持 `pelican_tests_v1` 的桌面端；指纹测试和供应商清单需要支持 `pelican_fingerprint_v1` 的桌面端。
+- `account tags <账号 ID>... --add <标签> --remove <标签> --json` 修改一个或多个 Codex 账号的标签，至少提供一个 `--add` 或 `--remove`。标签会去除首尾空白并转为小写，最长 20 个字符，其他已有标签会保留。`account groups --json` 列出 Codex 分组和成员账号 ID；`account group add/remove/move` 通过分组 ID 或唯一分组名修改成员关系。增加和移除保留其他分组成员关系；移动只转移当前在来源分组中的所选账号，并保留无关分组。`move` 使用 `--from` 和 `--to`。这些操作需要支持 `codex_account_organization_v1` 的桌面端。
 - 新命令在标准输出返回 JSON，`--json` 时使用单行格式。失败通过非零退出码和标准错误返回。旧的顶层 `list` 和 `switch` 仍可用于其原有平台的无桌面操作。
 
 #### 本机 MCP 与技能
@@ -565,6 +576,33 @@ codex mcp add cockpit-tools -- "/绝对路径/cockpit-cli" mcp
 如果不介意，请 [☕ 赞赏支持一下](docs/DONATE.md)
 
 您的每一份支持都是对开源项目最大的鼓励！无论金额大小，都代表着您对这个项目的认可。
+
+---
+
+## 👥 核心贡献者
+
+感谢以下开发者为 Cockpit Tools 的持续发展作出的重要贡献。
+
+<table>
+  <tr>
+    <td align="center" width="16%"><a href="https://github.com/puzi12138"><img src="https://github.com/puzi12138.png?size=120" width="60" alt="" /><br /><sub>puzi12138</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/fx-an"><img src="https://github.com/fx-an.png?size=120" width="60" alt="" /><br /><sub>fx-an</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/Jonesxq"><img src="https://github.com/Jonesxq.png?size=120" width="60" alt="" /><br /><sub>Jonesxq</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/lcpdeb"><img src="https://github.com/lcpdeb.png?size=120" width="60" alt="" /><br /><sub>lcpdeb</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/xhrxgr"><img src="https://github.com/xhrxgr.png?size=120" width="60" alt="" /><br /><sub>xhrxgr</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/kin001"><img src="https://github.com/kin001.png?size=120" width="60" alt="" /><br /><sub>kin001</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><a href="https://github.com/xdd666t"><img src="https://github.com/xdd666t.png?size=120" width="60" alt="" /><br /><sub>xdd666t</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/CLBF5201314"><img src="https://github.com/CLBF5201314.png?size=120" width="60" alt="" /><br /><sub>CLBF5201314</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/Ac-spider"><img src="https://github.com/Ac-spider.png?size=120" width="60" alt="" /><br /><sub>Ac-spider</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/mikessslx"><img src="https://github.com/mikessslx.png?size=120" width="60" alt="" /><br /><sub>mikessslx</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/whisperLiang"><img src="https://github.com/whisperLiang.png?size=120" width="60" alt="" /><br /><sub>whisperLiang</sub></a></td>
+    <td align="center" width="16%"><a href="https://github.com/SkyblueeeLabs"><img src="https://github.com/SkyblueeeLabs.png?size=120" width="60" alt="" /><br /><sub>SkyblueeeLabs</sub></a></td>
+  </tr>
+</table>
+
+[查看全部贡献者 →](https://github.com/jlcodes99/cockpit-tools/graphs/contributors)
 
 ---
 

@@ -435,6 +435,9 @@
       "unauthorized": "No se pudo autenticar la solicitud local de automatización de cuentas.",
       "invalidAccountId": "Indica un ID de cuenta de la plataforma elegida o de la lista de miembros del servicio API.",
       "accountNotFound": "No se encontró la cuenta en la plataforma seleccionada.",
+      "invalidTag": "Las etiquetas no pueden estar vacías y no pueden tener más de 20 caracteres.",
+      "groupNotFound": "No se encontró el grupo de cuentas de Codex solicitado.",
+      "groupNameAmbiguous": "Más de un grupo de cuentas de Codex tiene ese nombre. Usa el ID del grupo en su lugar.",
       "operationFailed": "Cockpit Tools no pudo completar la operación. Consulta los registros de la aplicación.",
       "appPathMissing": "Configura la ruta del cliente en Cockpit Tools y vuelve a intentar el cambio.",
       "appPathMissingAfterSwitch": "Se cambió la cuenta. Configura la ruta del cliente antes de iniciarlo.",
@@ -522,6 +525,7 @@
       "directLargeRequestTimeout": "El envío de esta solicitud grande ({{size}}) a {{target}} agotó el tiempo de espera antes de recibir respuesta. Un historial o imágenes muy grandes pueden superar el límite de carga o del servidor; compacta la conversación o inicia una nueva y vuelve a intentarlo."
     },
     "codexUsage": {
+      "choiceCatalogMissing": "Añade el modelo al catálogo y guarda. La prueba usa una ruta temporal.",
       "averageRemaining": "Saldo medio",
       "choiceNext": "Próximas solicitudes",
       "choiceAuto": "Automático",
@@ -2527,6 +2531,22 @@
   },
   "accounts": {
     "agyQuota": {
+      "methods": "Consulta de cuota",
+      "timeout": "Tiempo de consulta agotado",
+      "official": "CLI oficial (recomendada)",
+      "officialHint": "Por defecto se consulta la cuota con la CLI oficial agy. Si falla, el método no cambia automáticamente.",
+      "directRisk": "Consulta directa con token (riesgo)",
+      "quotaDenied": "Acceso a la cuota denegado",
+      "subscriptionRequired": "Se requiere suscripción",
+      "identityMismatch": "La cuenta de la CLI no coincide",
+      "directWarning": "La sección 6 de las condiciones de Google prohíbe a las aplicaciones de terceros usar directamente las credenciales OAuth de Antigravity fuera del entorno oficial. El incumplimiento puede suspender el acceso a Antigravity.",
+      "selected": "Método actual: {{method}}",
+      "enableDirect": "Activar consulta directa para esta cuenta",
+      "restoreCli": "Volver a la CLI",
+      "directScope": "Solo para esta cuenta, Cockpit enviará el token de acceso directamente a Google al consultar la cuota de forma manual o automática. Puedes volver a la CLI en cualquier momento.",
+      "switchedFailed": "Se cambió el método, pero falló la consulta. Reintenta o vuelve al método anterior.",
+      "terms": "Condiciones de Google",
+      "faq": "Preguntas frecuentes",
       "userinfoConnectionClosed": "Conexión con Google interrumpida",
       "queryFailed": "Error en la consulta de agy",
       "cliDiagnostic": "Entorno de CLI",
@@ -2549,7 +2569,7 @@
       "install": {
         "bannerMissingTitle": "Instalar agy CLI",
         "bannerOutdatedTitle": "agy v{{current}} está desactualizado (requiere v{{minimum}}+)",
-        "bannerDesc": "El inicio de sesión unificado y su renovación requieren agy v{{version}} o posterior.",
+        "bannerDesc": "El inicio de sesión y su renovación requieren agy v{{version}} o posterior.",
         "installAction": "Instalar agy",
         "upgradeAction": "Actualizar agy",
         "configureAction": "Configurar ruta",
@@ -2560,7 +2580,7 @@
         "statusReady": "Listo (v{{version}})",
         "statusOutdated": "Desactualizado (v{{version}})",
         "minimumVersionLabel": "Versión mínima",
-        "versionRequirements": "Cuota v{{quota}}+ · Acceso unificado v{{login}}+",
+        "versionRequirements": "Cuota v{{quota}}+ · Acceso v{{login}}+",
         "currentPathLabel": "Ruta activa",
         "defaultPathLabel": "Ruta predeterminada",
         "autoSectionTitle": "Instalar desde la fuente oficial",
@@ -2587,7 +2607,7 @@
           "generic": "Error al instalar agy: {{error}}"
         }
       },
-      "unsupported": "La visualización de cuota no es compatible con esta cuenta Team / Enterprise",
+      "unsupported": "No se puede mostrar la cuota de esta cuenta en este momento.",
       "unsupportedShort": "Sin cuota"
     },
     "recycleBinDescription": "Las cuentas eliminadas se guardan localmente y se pueden restaurar o exportar. La restauración no cambia la cuenta activa ni inicia el cliente automáticamente.",
@@ -2786,6 +2806,8 @@
       "success": "OAuth autorizado",
       "failed": "OAuth falló: {{error}}",
       "hint": "Recomendamos completar Google OAuth en el navegador.",
+      "pendingHint": "Guarda el correo y las notas. Podrás iniciar sesión más tarde desde la tarjeta de la cuenta.",
+      "targetHint": "Inicia sesión con la cuenta de Google indicada arriba y pega el código de autorización.",
       "pendingEmailPlaceholder": "Introduce el correo de la cuenta Google",
       "start": "Iniciar autorización OAuth",
       "continue": "Ya autoricé, continuar",
@@ -2796,13 +2818,18 @@
       "modeUnified": "Acceso Google",
       "openGoogle": "Acceder con Google",
       "authorizeNow": "Autorizar ahora",
+      "method": "Método de acceso",
+      "unifiedRecommended": "Unificado (recomendado)",
+      "legacyCompatibility": "Anterior (compatibilidad)",
+      "tryLegacy": "Probar acceso anterior",
+      "legacyWarning": "El acceso anterior guarda la cuenta antes de consultar la cuota. Google puede seguir exigiendo verificación. Este método podría ser incompatible o dejar de funcionar.",
       "unifiedHint": "Accede a Google en el navegador y copia el código de la página.",
       "unifiedCallbackPlaceholder": "Pega el código de Google",
-      "unifiedCliRequired": "OAuth unificado / Team requiere la CLI oficial agy (v1.5.28+). Instálela o configúrela primero.",
+      "unifiedCliRequired": "OAuth requiere la CLI oficial agy (v1.5.28+). Instálela o configúrela primero.",
       "cliProbeTimeout": "Se agotó el tiempo al comprobar la versión de agy. Inténtalo de nuevo.",
       "cliProbeFailed": "No se pudo ejecutar agy para comprobar su versión. Revisa la ruta de la CLI e inténtalo de nuevo.",
       "cliProbeInvalidVersion": "No se reconoce la versión de agy. Revisa la salida de agy --version.",
-      "unifiedCliOutdated": "La CLI agy instalada es demasiado antigua para OAuth unificado / Team. Actualice a v1.5.28+.",
+      "unifiedCliOutdated": "La CLI agy instalada es demasiado antigua para OAuth. Actualice a v1.5.28+.",
       "googleCallbackError": "Google devolvió un error de OAuth ({{error}}). Para cuentas Workspace / Team / Enterprise, cambie al modo \"Unificada (agy)\" y vuelva a intentarlo."
     },
     "token": {
@@ -3459,6 +3486,11 @@
       }
     },
     "quotaHistory": {
+      "projection": "Estimación con ciclos iguales, sin consumo adicional ni renovaciones",
+      "pool": "Resumen del grupo",
+      "reserve": "Reserva semanal",
+      "expiresFirst": "Caduca antes del reinicio",
+      "poolHint": "24 h cada 15 min. Cuentas con igual peso. Los huecos indican datos incompletos. Aumentos estimados.",
       "storage": {
         "title": "Almacenamiento del historial",
         "recordCount": "Registros",
@@ -3555,7 +3587,7 @@
     },
     "launchErrors": {
       "guardianBudgetRepairFailed": "Codex no pudo verificar la reparación del presupuesto de Guardian. Revisa la configuración de Guardian de esta instancia ({{path}}) y vuelve a intentarlo.",
-      "sessionRestoreFailed": "Falló la reparación de sesiones y la restauración está incompleta. Inicio detenido; revisa los registros y las copias de seguridad antes de reintentar.",
+      "sessionRestoreFailed": "Falló la reparación de sesiones y la restauración está incompleta. Revisa los registros y las copias de seguridad antes de reintentar.",
       "bindingFailed": "No se pudo confirmar la cuenta vinculada. Se detuvo el inicio; vuelve a cambiar de cuenta.",
       "processScanFailed": "No se pudieron comprobar los procesos anteriores en segundo plano. Se detuvo el inicio; vuelve a intentarlo.",
       "proxyEntryFailed": "No se pudo iniciar el proxy configurado. No se utilizó otra ruta; vuelve a intentarlo.",
@@ -3688,6 +3720,7 @@
         "weekly": "Semanal"
       },
       "sessionResume": {
+        "quotaResume": "Continuar al volver la cuota en 24 h (mantén la app abierta)",
         "waitSeconds": "Espera máxima para que cada sesión esté lista (segundos)",
         "allRunning": "Todas las sesiones en curso antes de detener la aplicación",
         "allRunningHint": "Solo para instancias de escritorio. Tras esperar la reanudación automática de Codex, se envía una vez la instrucción siguiente a cada sesión que siga interrumpida por esta parada.",
@@ -4828,6 +4861,7 @@
         "confirm": "Copiar sesiones"
       },
       "repairModal": {
+        "restorePins": "Restaurar fijados de la copia",
         "historyDuplicateOrdinals": "Los siguientes historiales tienen números de secuencia duplicados. La reparación del índice los omite y la reparación completa no puede continuar. Elige «Reparar índice de chats» para las demás sesiones.\n{{details}}",
         "projectsDeferredAction": "Cierra la instancia y elige Proyectos locales en el diálogo de reparación de sesiones.",
         "projectsStopHint": "Cierra las instancias seleccionadas antes de recuperar. Puedes ver los cambios ahora.",
@@ -5504,7 +5538,7 @@
         "modelCustom": "Modelo personalizado…",
         "modelLabel": "Modelo de prueba",
         "modelCustomPlaceholder": "ID de modelo, p. ej. gpt-6.1-sol",
-        "modelHint": "Opcional: modelo común. Vacío = auto del catálogo."
+        "modelHint": "Opcional: modelo común. Vacío = auto del catálogo. La prueba no modifica el catálogo guardado que usa el grupo de cuentas."
       },
       "enableAndStart": "Iniciar",
       "instance": {
@@ -9943,6 +9977,17 @@
       "executeInTerminal": "Ejecutar en terminal",
       "startSuccess": "Claude iniciado"
     },
+    "subscription": {
+      "label": "Suscripción",
+      "active": "Activa",
+      "ending": "Finaliza el {{date}}",
+      "ended": "Finalizada",
+      "paused": "En pausa",
+      "paymentFailed": "Pago fallido",
+      "renews": "Se renueva el {{date}}",
+      "until": "Hasta el {{date}}",
+      "accessUntil": "Acceso hasta el {{date}}"
+    },
     "quota": {
       "title": "Cuota",
       "fiveHour": "Sesión actual",
@@ -9951,6 +9996,8 @@
       "extra": "Uso extra",
       "empty": "Sin cuota",
       "unsupported": "No actualizable",
+      "sessionInvalid": "Sesión no válida",
+      "sessionInvalidHint": "Esta sesión ya no es válida, por lo que la cuota mostrada está desactualizada. Vuelve a iniciar sesión. Si no puedes, es posible que la cuenta esté desactivada.",
       "updatedAt": "Actualizado: {{time}}",
       "resetAt": "{{label}} reinicia: {{time}}",
       "refreshSuccess": "Cuota actualizada",
@@ -10603,6 +10650,8 @@
       "allAccounts": "Todas las cuentas"
     },
     "dataDir": {
+      "keepDeleted": "Conservar consumo",
+      "clearDeleted": "¿Dejar de guardar y borrar el consumo de los chats eliminados?",
       "label": "Carpeta de datos:",
       "customBadge": "Personalizado",
       "choose": "Cambiar carpeta",
@@ -11503,5 +11552,66 @@
     "currentHint": "Esta cuenta ya está activa. No necesitas cambiar.",
     "hidden": "Si no ves la cuenta, revisa la búsqueda, los filtros y los grupos o actualiza la lista.",
     "disabled": "Consulta la ayuda del botón y el estado de la cuenta."
+  },
+  "remoteEnv": {
+    "localLabel": "Entorno local",
+    "localShort": "Equipo local",
+    "localSub": "Administrar cuentas locales y de CLI",
+    "currentRemotePrefix": "SSH remoto",
+    "switchTooltip": "Cambiar de entorno (Local / Servidores SSH remotos)",
+    "environmentMenuTitle": "Cambiar entorno",
+    "manageServers": "Administrar servidores SSH...",
+    "manageShort": "Administrar hosts",
+    "returnToLocal": "Volver a local",
+    "bannerTitle": "Entorno SSH remoto",
+    "unmanagedDetected": "Cuenta remota no gestionada detectada: {{label}}",
+    "remoteActiveLabel": "Cuenta remota activa: {{label}}",
+    "filterAll": "Todas las cuentas",
+    "filterBound": "Vinculadas a este host",
+    "importing": "Importando...",
+    "importRemoteAccount": "Importar al grupo compartido",
+    "importedSuccess": "Cuenta remota importada: {{label}}",
+    "probing": "Sondeando...",
+    "probeNow": "Sondear remoto",
+    "usedByLocal": "Actualmente activa en local",
+    "usedByRemote": "Actualmente activa en el host SSH {{name}}",
+    "unbindHostTooltip": "Desvincular de este host SSH",
+    "bindHostTooltip": "Vincular a este host SSH para filtrar",
+    "boundBadge": "Vinculada",
+    "bindAction": "Vincular host",
+    "switchSuccess": "Servidor remoto {{env}} cambiado a {{label}}",
+    "switchRemoteAction": "Cambiar cuenta en el host SSH remoto",
+    "modalTitle": "Servidores SSH remotos",
+    "modalSubtitle": "Gestiona entornos SSH aislados para cambiar Codex, Claude Code y Antigravity sin afectar el estado local.",
+    "savedServers": "Servidores SSH configurados",
+    "newServer": "Nuevo",
+    "emptyList": "Aún no hay servidores SSH configurados. Completa el formulario o importa desde ~/.ssh/config.",
+    "currentlyActive": "Activo",
+    "enterEnv": "Entrar",
+    "testing": "Probando...",
+    "testConn": "Probar",
+    "connectionOk": "Conectado",
+    "saved": "Servidor SSH guardado",
+    "deleted": "Servidor SSH eliminado",
+    "noSshConfigHosts": "No se encontraron entradas Host válidas en ~/.ssh/config",
+    "editServer": "Editar servidor SSH",
+    "addServer": "Añadir servidor SSH",
+    "scanSshConfig": "Escanear ~/.ssh/config",
+    "fieldName": "Nombre visible",
+    "fieldMode": "Modo de conexión",
+    "modeSshConfig": "Usar Host de ~/.ssh/config (recomendado, soporta ProxyJump)",
+    "modeDirect": "Directo (Host / Puerto / Usuario + Agente o clave privada)",
+    "fieldHostAlias": "Alias Host de SSH Config",
+    "fieldConfigFile": "Ruta SSH Config personalizada (opcional)",
+    "fieldHost": "Servidor",
+    "fieldPort": "Puerto",
+    "fieldUsername": "Usuario",
+    "fieldAuth": "Autenticación",
+    "authAgent": "Agente SSH / Claves predeterminadas",
+    "authPrivateKey": "Archivo de clave privada",
+    "fieldKeyPath": "Ruta de clave privada",
+    "fieldCodexHome": "Directorio remoto de Codex",
+    "fieldClaudeHome": "Directorio remoto de Claude Code",
+    "fieldAntigravityHome": "Directorio remoto de Antigravity"
   }
 }

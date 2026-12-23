@@ -435,6 +435,9 @@
       "unauthorized": "Die lokale Anfrage zur Kontoautomatisierung konnte nicht authentifiziert werden.",
       "invalidAccountId": "Geben Sie eine Konto-ID der gewählten Plattform oder aus der Mitgliederliste des API-Dienstes an.",
       "accountNotFound": "Das Konto wurde auf der gewählten Plattform nicht gefunden.",
+      "invalidTag": "Tags dürfen nicht leer sein und höchstens 20 Zeichen lang sein.",
+      "groupNotFound": "Die angeforderte Codex-Kontogruppe wurde nicht gefunden.",
+      "groupNameAmbiguous": "Mehrere Codex-Kontogruppen haben diesen Namen. Verwenden Sie stattdessen die Gruppen-ID.",
       "operationFailed": "Cockpit Tools konnte den Vorgang nicht abschließen. Details stehen im Anwendungsprotokoll.",
       "appPathMissing": "Legen Sie den Clientpfad in Cockpit Tools fest und wiederholen Sie den Kontowechsel.",
       "appPathMissingAfterSwitch": "Das Konto wurde gewechselt. Legen Sie vor dem Start den Clientpfad fest.",
@@ -522,6 +525,7 @@
       "directLargeRequestTimeout": "Das Senden dieser großen Anfrage ({{size}}) an {{target}} hat vor Erhalt einer Antwort das Zeitlimit überschritten. Ein zu großer Verlauf oder Bilddaten könnten das Upload- oder Upstream-Zeitlimit überschritten haben; komprimieren Sie die Unterhaltung oder starten Sie eine neue und versuchen Sie es erneut."
     },
     "codexUsage": {
+      "choiceCatalogMissing": "Modell im Anbieterkatalog hinzufügen und speichern. Tests sind temporär.",
       "averageRemaining": "Ø Rest",
       "choiceNext": "Ab nächster Anfrage",
       "choiceAuto": "Automatisch",
@@ -2527,6 +2531,22 @@
   },
   "accounts": {
     "agyQuota": {
+      "methods": "Kontingentabfrage",
+      "timeout": "Zeitüberschreitung bei der Abfrage",
+      "official": "Offizielle CLI (empfohlen)",
+      "officialHint": "Standardmäßig prüft die offizielle agy-CLI das Kontingent. Bei Fehlern erfolgt kein automatischer Wechsel.",
+      "directRisk": "Direktabfrage per Token (Risiko)",
+      "quotaDenied": "Kein Zugriff auf Kontingent",
+      "subscriptionRequired": "Abo erforderlich",
+      "identityMismatch": "Abweichendes CLI-Konto",
+      "directWarning": "Abschnitt 6 der Google-Bedingungen untersagt Drittanbieter-Apps, OAuth-Zugangsdaten von Antigravity außerhalb der offiziellen Laufzeitumgebung direkt zu verwenden. Bei Verstößen kann der Antigravity-Zugang gesperrt werden.",
+      "selected": "Aktuell: {{method}}",
+      "enableDirect": "Direktabfrage für dieses Konto",
+      "restoreCli": "Zurück zur CLI",
+      "directScope": "Nur für dieses Konto sendet Cockpit bei manuellen und automatischen Abfragen das Zugriffstoken direkt an Google. Sie können jederzeit zur CLI zurückkehren.",
+      "switchedFailed": "Methode geändert, Kontingent konnte nicht abgerufen werden. Erneut versuchen oder zurückwechseln.",
+      "terms": "Nutzungsbedingungen",
+      "faq": "Offizielle FAQ",
       "userinfoConnectionClosed": "Verbindung zu Google unterbrochen",
       "queryFailed": "agy-Abfrage fehlgeschlagen",
       "cliDiagnostic": "CLI-Laufzeit",
@@ -2549,7 +2569,7 @@
       "install": {
         "bannerMissingTitle": "agy CLI installieren",
         "bannerOutdatedTitle": "agy v{{current}} ist veraltet (v{{minimum}}+ erforderlich)",
-        "bannerDesc": "Einheitliche Anmeldung und Verlängerung erfordern agy ab v{{version}}.",
+        "bannerDesc": "Anmeldung und Verlängerung erfordern agy ab v{{version}}.",
         "installAction": "agy installieren",
         "upgradeAction": "agy aktualisieren",
         "configureAction": "Pfad festlegen",
@@ -2560,7 +2580,7 @@
         "statusReady": "Bereit (v{{version}})",
         "statusOutdated": "Veraltet (v{{version}})",
         "minimumVersionLabel": "Mindestversion",
-        "versionRequirements": "Kontingent ab v{{quota}} · Einheitliche Anmeldung ab v{{login}}",
+        "versionRequirements": "Kontingent ab v{{quota}} · Anmeldung ab v{{login}}",
         "currentPathLabel": "Aktiver Pfad",
         "defaultPathLabel": "Standard-Installationspfad",
         "autoSectionTitle": "Aus offizieller Quelle installieren",
@@ -2587,7 +2607,7 @@
           "generic": "agy-Installation fehlgeschlagen: {{error}}"
         }
       },
-      "unsupported": "Kontingentanzeige wird für dieses Team- / Enterprise-Konto nicht unterstützt",
+      "unsupported": "Das Kontingent dieses Kontos kann derzeit nicht angezeigt werden.",
       "unsupportedShort": "Kein Kontingent"
     },
     "recycleBinDescription": "Gelöschte Konten bleiben lokal gespeichert und können wiederhergestellt oder exportiert werden. Die Wiederherstellung wechselt das aktive Konto und startet den Client nicht automatisch.",
@@ -2786,6 +2806,8 @@
       "success": "OAuth autorisiert",
       "failed": "OAuth-Autorisierung fehlgeschlagen: {{error}}",
       "hint": "Empfohlen: Google OAuth im Browser abschließen.",
+      "pendingHint": "E-Mail-Adresse und Notizen speichern und später über die Kontokarte anmelden.",
+      "targetHint": "Melden Sie sich mit dem oben angezeigten Google-Konto an und fügen Sie den Autorisierungscode ein.",
       "pendingEmailPlaceholder": "Google-Konto-E-Mail eingeben",
       "start": "OAuth-Autorisierung starten",
       "continue": "Ich habe autorisiert, weiter",
@@ -2796,13 +2818,18 @@
       "modeUnified": "Google-Login",
       "openGoogle": "Mit Google anmelden",
       "authorizeNow": "Jetzt autorisieren",
+      "method": "Anmeldemethode",
+      "unifiedRecommended": "Einheitlich (empfohlen)",
+      "legacyCompatibility": "Alt (Kompatibilitätsmodus)",
+      "tryLegacy": "Alte Anmeldung versuchen",
+      "legacyWarning": "Bei der alten Anmeldung wird das Konto vor der Kontingentprüfung gespeichert. Google kann weiterhin eine Bestätigung verlangen. Diese Methode kann inkompatibel sein oder entfallen.",
       "unifiedHint": "Melde dich im Browser bei Google an und kopiere den angezeigten Code.",
       "unifiedCallbackPlaceholder": "Code von Google einfügen",
-      "unifiedCliRequired": "Für einheitliches / Team-OAuth ist die offizielle agy-CLI (v1.5.28+) erforderlich. Installieren oder konfigurieren Sie agy zuerst.",
+      "unifiedCliRequired": "Für OAuth ist die offizielle agy-CLI (v1.5.28+) erforderlich. Installieren oder konfigurieren Sie agy zuerst.",
       "cliProbeTimeout": "Zeitüberschreitung bei der Versionsprüfung von agy. Bitte erneut versuchen.",
       "cliProbeFailed": "agy konnte zur Versionsprüfung nicht ausgeführt werden. CLI-Pfad prüfen und erneut versuchen.",
       "cliProbeInvalidVersion": "Die agy-Version ist nicht erkennbar. Bitte die Ausgabe von agy --version prüfen.",
-      "unifiedCliOutdated": "Die installierte agy-CLI ist für einheitliches / Team-OAuth veraltet. Bitte auf v1.5.28+ aktualisieren.",
+      "unifiedCliOutdated": "Die installierte agy-CLI ist für OAuth veraltet. Bitte auf v1.5.28+ aktualisieren.",
       "googleCallbackError": "Google hat einen OAuth-Fehler zurückgegeben ({{error}}). Wechseln Sie für Workspace-/Team-/Enterprise-Konten in den Modus „Einheitlich (agy)“ und versuchen Sie es erneut."
     },
     "token": {
@@ -3459,6 +3486,11 @@
       }
     },
     "quotaHistory": {
+      "projection": "Prognose bei gleichem Zyklus ohne Verbrauch oder Verlängerung",
+      "pool": "Kontenübersicht",
+      "reserve": "Wochenreserve",
+      "expiresFirst": "Läuft vor Reset ab",
+      "poolHint": "24 Std. in 15-Min.-Schritten. Alle Konten gleich gewichtet. Lücken bei fehlenden Daten. Zuwachs geschätzt.",
       "storage": {
         "title": "Verlaufsspeicher",
         "recordCount": "Einträge",
@@ -3555,7 +3587,7 @@
     },
     "launchErrors": {
       "guardianBudgetRepairFailed": "Codex konnte die Korrektur des Guardian-Budgets nicht bestätigen. Prüfe die Guardian-Einstellungen dieser Instanz ({{path}}) und versuche es erneut.",
-      "sessionRestoreFailed": "Die Sitzungsreparatur ist fehlgeschlagen, die Sicherung wurde nicht vollständig wiederhergestellt. Start angehalten; vor einem erneuten Versuch Protokolle und Sicherungen prüfen.",
+      "sessionRestoreFailed": "Die Sitzungsreparatur ist fehlgeschlagen, die Sicherung wurde nicht vollständig wiederhergestellt. Vor einem erneuten Versuch Protokolle und Sicherungen prüfen.",
       "bindingFailed": "Die Kontozuordnung konnte nicht bestätigt werden. Start abgebrochen; bitte den Kontowechsel erneut versuchen.",
       "processScanFailed": "Die bisherigen Hintergrundprozesse konnten nicht geprüft werden. Start abgebrochen; bitte erneut versuchen.",
       "proxyEntryFailed": "Der konfigurierte Proxy konnte nicht gestartet werden. Es wurde keine andere Route verwendet. Bitte erneut versuchen.",
@@ -3688,6 +3720,7 @@
         "weekly": "Wöchentlich"
       },
       "sessionResume": {
+        "quotaResume": "Nach Kontingentfreigabe binnen 24 Std. fortsetzen (Desktop geöffnet lassen)",
         "waitSeconds": "Maximale Wartezeit, bis die jeweilige Sitzung bereit ist (Sekunden)",
         "allRunning": "Alle vor dem Beenden laufenden Sitzungen",
         "allRunningHint": "Nur für Desktopinstanzen. Cockpit wartet auf die automatische Wiederaufnahme durch Codex und sendet den folgenden Prompt einmal an jede dadurch noch unterbrochene Sitzung.",
@@ -4828,6 +4861,7 @@
         "confirm": "Sitzungen kopieren"
       },
       "repairModal": {
+        "restorePins": "Anheftungen aus Sicherung wiederherstellen",
         "historyDuplicateOrdinals": "Die folgenden Verläufe enthalten doppelte Sequenznummern. Die Indexreparatur überspringt sie und die vollständige Reparatur kann nicht fortfahren. Wählen Sie „Chatindex reparieren“ für andere Sitzungen.\n{{details}}",
         "projectsDeferredAction": "Beenden Sie die Instanz und wählen Sie in der Chatverlaufsreparatur Lokale Projekte.",
         "projectsStopHint": "Beenden Sie die gewählten Instanzen vor der Wiederherstellung. Eine Vorschau ist bereits möglich.",
@@ -5504,7 +5538,7 @@
         "modelCustom": "Eigenes Modell…",
         "modelLabel": "Testmodell",
         "modelCustomPlaceholder": "Modell-ID, z. B. gpt-6.1-sol",
-        "modelHint": "Optional: gemeinsames Testmodell. Leer = Auto aus dem Katalog."
+        "modelHint": "Optional: gemeinsames Testmodell. Leer = Auto aus dem Katalog. Der Test ändert den gespeicherten Modellkatalog für den Kontopool nicht."
       },
       "enableAndStart": "Starten",
       "instance": {
@@ -9943,6 +9977,17 @@
       "executeInTerminal": "Im Terminal ausführen",
       "startSuccess": "Claude wurde gestartet"
     },
+    "subscription": {
+      "label": "Abonnement",
+      "active": "Aktiv",
+      "ending": "Endet am {{date}}",
+      "ended": "Beendet",
+      "paused": "Pausiert",
+      "paymentFailed": "Zahlung fehlgeschlagen",
+      "renews": "Verlängert sich am {{date}}",
+      "until": "Bis {{date}}",
+      "accessUntil": "Zugriff bis {{date}}"
+    },
     "quota": {
       "title": "Kontingent",
       "fiveHour": "Aktuelle Sitzung",
@@ -9951,6 +9996,8 @@
       "extra": "Zusatznutzung",
       "empty": "Kein Kontingent",
       "unsupported": "Nicht aktualisierbar",
+      "sessionInvalid": "Anmeldung ungültig",
+      "sessionInvalidHint": "Diese Anmeldung ist nicht mehr gültig, das angezeigte Kontingent ist daher veraltet. Melden Sie sich erneut an. Falls das nicht möglich ist, wurde das Konto möglicherweise deaktiviert.",
       "updatedAt": "Aktualisiert: {{time}}",
       "resetAt": "{{label}} zurückgesetzt: {{time}}",
       "refreshSuccess": "Kontingent aktualisiert",
@@ -10603,6 +10650,8 @@
       "allAccounts": "Alle Konten"
     },
     "dataDir": {
+      "keepDeleted": "Verbrauch behalten",
+      "clearDeleted": "Speicherung beenden und Verbrauchsdaten gelöschter Chats entfernen?",
       "label": "Datenordner:",
       "customBadge": "Benutzerdefiniert",
       "choose": "Ordner ändern",
@@ -11503,5 +11552,66 @@
     "currentHint": "Dieses Konto ist aktiv. Ein Wechsel ist unnötig.",
     "hidden": "Konto nicht sichtbar. Prüfen Sie Suche, Filter und Gruppen oder aktualisieren Sie die Liste.",
     "disabled": "Prüfen Sie den Hinweis der Schaltfläche und den Kontostatus."
+  },
+  "remoteEnv": {
+    "localLabel": "Lokale Umgebung",
+    "localShort": "Lokal",
+    "localSub": "Lokale Desktop- und CLI-Konten verwalten",
+    "currentRemotePrefix": "Remote-SSH",
+    "switchTooltip": "Umgebung wechseln (Lokal / Remote-SSH-Server)",
+    "environmentMenuTitle": "Umgebung wechseln",
+    "manageServers": "SSH-Server verwalten...",
+    "manageShort": "Hosts verwalten",
+    "returnToLocal": "Zurück zu Lokal",
+    "bannerTitle": "Remote-SSH-Umgebung",
+    "unmanagedDetected": "Nicht verwaltetes Remote-Konto erkannt: {{label}}",
+    "remoteActiveLabel": "Aktives Remote-Konto: {{label}}",
+    "filterAll": "Alle Konten",
+    "filterBound": "An diesen Host gebunden",
+    "importing": "Wird importiert...",
+    "importRemoteAccount": "In gemeinsamen Pool importieren",
+    "importedSuccess": "Remote-Konto importiert: {{label}}",
+    "probing": "Wird geprüft...",
+    "probeNow": "Remote prüfen",
+    "usedByLocal": "Derzeit lokal aktiv",
+    "usedByRemote": "Derzeit auf SSH-Host {{name}} aktiv",
+    "unbindHostTooltip": "Bindung an diesen SSH-Host aufheben",
+    "bindHostTooltip": "An diesen SSH-Host zum Filtern binden",
+    "boundBadge": "Gebunden",
+    "bindAction": "Host binden",
+    "switchSuccess": "Remote {{env}} auf {{label}} umgeschaltet",
+    "switchRemoteAction": "Konto auf Remote-SSH-Host wechseln",
+    "modalTitle": "Remote-SSH-Server",
+    "modalSubtitle": "Isolierte Remote-SSH-Umgebungen für unabhängiges Umschalten von Codex, Claude Code und Antigravity verwalten.",
+    "savedServers": "Konfigurierte SSH-Server",
+    "newServer": "Neu",
+    "emptyList": "Noch keine SSH-Server konfiguriert. Formular ausfüllen oder aus ~/.ssh/config importieren.",
+    "currentlyActive": "Aktiv",
+    "enterEnv": "Wechseln",
+    "testing": "Teste...",
+    "testConn": "Testen",
+    "connectionOk": "Verbunden",
+    "saved": "SSH-Server gespeichert",
+    "deleted": "SSH-Server gelöscht",
+    "noSshConfigHosts": "Keine konkreten Host-Einträge in ~/.ssh/config gefunden",
+    "editServer": "SSH-Server bearbeiten",
+    "addServer": "SSH-Server hinzufügen",
+    "scanSshConfig": "~/.ssh/config scannen",
+    "fieldName": "Anzeigename",
+    "fieldMode": "Verbindungsmodus",
+    "modeSshConfig": "~/.ssh/config Host verwenden (empfohlen, ProxyJump)",
+    "modeDirect": "Direkt (Host / Port / Benutzer + Agent oder Schlüssel)",
+    "fieldHostAlias": "SSH-Config-Host-Alias",
+    "fieldConfigFile": "Benutzerdefinierter SSH-Config-Pfad (optional)",
+    "fieldHost": "Hostadresse",
+    "fieldPort": "Anschluss",
+    "fieldUsername": "Benutzername",
+    "fieldAuth": "Authentifizierung",
+    "authAgent": "SSH-Agent / Standardschlüssel",
+    "authPrivateKey": "Private Schlüsseldatei",
+    "fieldKeyPath": "Pfad zum privaten Schlüssel",
+    "fieldCodexHome": "Remote-Codex-Verzeichnis",
+    "fieldClaudeHome": "Remote-Claude-Code-Verzeichnis",
+    "fieldAntigravityHome": "Remote-Antigravity-Verzeichnis"
   }
 }
