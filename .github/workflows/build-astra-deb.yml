@@ -4,7 +4,7 @@ run-name: "Build .deb (${{ inputs.profile || 'fast' }}) [${{ github.ref_name }}]
 on:
   push:
     branches:
-      - "astra-guard-v1.6.6"
+      - "astra-guard-v1.6.7"
   workflow_dispatch:
     inputs:
       profile:
@@ -68,6 +68,14 @@ jobs:
           npm ci --prefer-offline --no-audit --no-fund
           npm run sync-version
           npx vite build
+
+      - name: Run antigravity_credential unit tests
+        if: (inputs.profile || 'fast') == 'fast'
+        env:
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: ${{ inputs.opt_level || '0' }}
+          RUSTFLAGS: "-C link-arg=-fuse-ld=mold"
+        run: |
+          cargo test --release --manifest-path src-tauri/Cargo.toml --lib antigravity_credential
 
       - name: Build .deb (${{ inputs.profile || 'fast' }})
         env:

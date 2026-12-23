@@ -272,17 +272,8 @@ pub(super) fn write_cli_profile_token(
 }
 
 pub fn write_antigravity_system_credential(account: &Account) -> Result<(), String> {
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
-    {
-        let home = dirs::home_dir().ok_or("无法获取 Home 目录")?;
-        desktop_storage::switch(&home.join(".gemini"), account, CliSync::Skip)
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    if account.token.is_unified_oauth() {
-        desktop_storage::switch(&dirs::home_dir().ok_or("无法获取 Home 目录")?.join(".gemini"), account, CliSync::Skip)
-    } else {
-        write_antigravity_credentials(account, CliSync::Skip)
-    }
+    let home = dirs::home_dir().ok_or("无法获取 Home 目录")?;
+    desktop_storage::switch(&home.join(".gemini"), account, CliSync::Skip)
 }
 
 #[cfg(any(test, target_os = "windows"))]
@@ -311,46 +302,14 @@ pub fn write_antigravity_desktop_switch_credentials(
 ) -> Result<(), String> {
     if desktop_is_shared || account.token.is_unified_oauth() {
         let home = dirs::home_dir().ok_or("无法获取 Home 目录")?;
-        #[cfg(any(target_os = "macos", target_os = "windows"))]
         return desktop_storage::switch(&home.join(".gemini"), account, CliSync::IfInitialized);
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-        if account.token.is_unified_oauth() {
-            return desktop_storage::switch(&home.join(".gemini"), account, CliSync::IfInitialized);
-        }
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-        return switch_shared_desktop(
-            &home.join(".gemini"),
-            account,
-            || read_system_secret_for(UNIFIED_USER),
-            |payload| write_system_payload_for(UNIFIED_USER, payload),
-            || {
-                sync_shared_desktop_stores(
-                    &home.join(".gemini"),
-                    account,
-                    write_antigravity_system_payload,
-                )
-            },
-        );
     }
     write_antigravity_credentials(account, CliSync::IfInitialized)
 }
 
 pub(crate) fn write_antigravity_cli_switch_credentials(account: &Account) -> Result<(), String> {
     let dir = dirs::home_dir().ok_or("无法获取 Home 目录")?.join(".gemini");
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
-    return desktop_storage::switch(&dir, account, CliSync::Always);
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    if account.token.is_unified_oauth() {
-        return desktop_storage::switch(&dir, account, CliSync::Always);
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    switch_shared_desktop(
-        &dir,
-        account,
-        || read_system_secret_for(UNIFIED_USER),
-        |text| write_system_payload_for(UNIFIED_USER, text),
-        || write_antigravity_credentials(account, CliSync::Always),
-    )
+    desktop_storage::switch(&dir, account, CliSync::Always)
 }
 
 #[derive(Clone, Copy)]
@@ -475,7 +434,7 @@ pub(crate) fn unified_session(gemini_dir: &std::path::Path) -> Result<bool, Stri
     }
 }
 
-#[cfg(any(test, not(any(target_os = "macos", target_os = "windows"))))]
+#[cfg(test)]
 // Commit the legacy Credential Manager entry last. An error writing a file
 // or a full credential store must not leave agy using a different account.
 fn sync_shared_desktop_stores(
@@ -491,7 +450,7 @@ fn sync_shared_desktop_stores(
     )
 }
 
-#[cfg(any(test, not(any(target_os = "macos", target_os = "windows"))))]
+#[cfg(test)]
 fn switch_shared_desktop(
     gemini_dir: &std::path::Path,
     account: &Account,
@@ -1086,32 +1045,12 @@ pub(crate) fn sync_desktop_profile_state(
 pub fn read_antigravity_desktop_credential() -> Result<Option<AntigravitySystemCredential>, String>
 {
     let home = dirs::home_dir().ok_or("无法获取 Home 目录")?;
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
-    return desktop_storage::read(&home.join(".gemini"), read_system_secret_for);
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    if unified_session(&home.join(".gemini"))? {
-        return read_system_secret_for(UNIFIED_USER)?
-            .as_deref()
-            .map(parse_antigravity_system_credential)
-            .transpose();
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    read_desktop_credential(
-        &home.join(".gemini").join(DESKTOP_FALLBACK_FILE),
-        read_antigravity_system_credential,
-    )
+    desktop_storage::read(&home.join(".gemini"), read_system_secret_for)
 }
 
 pub fn read_preferred_antigravity_credential() -> Result<Option<AntigravitySystemCredential>, String>
 {
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
-    return read_antigravity_desktop_credential();
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    if let Some(credential) = read_antigravity_desktop_credential()? {
-        return Ok(Some(credential));
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    read_antigravity_system_credential()
+    read_antigravity_desktop_credential()
 }
 
 fn observation_from_credential(
@@ -1475,17 +1414,6 @@ pub fn read_antigravity_watch_stamp() -> String {
     }
 
     parts.join("|")
-}
-
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
-fn read_desktop_credential(
-    fallback_path: &std::path::Path,
-    read_system: impl FnOnce() -> Result<Option<AntigravitySystemCredential>, String>,
-) -> Result<Option<AntigravitySystemCredential>, String> {
-    if let Some(credential) = read_system()? {
-        return Ok(Some(credential));
-    }
-    read_antigravity_credential_file(fallback_path)
 }
 
 pub(super) fn read_antigravity_credential_file(
